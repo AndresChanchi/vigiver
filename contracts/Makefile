@@ -158,3 +158,36 @@ network-check: ## Verify supported testnet chain identities
 
 anvil: ## Start a local Prague-compatible development node
 	$(ANVIL) --hardfork prague --chain-id 31337 --host 127.0.0.1
+
+# =============================================================================
+# Browser-based Diana authorization validation
+# =============================================================================
+
+.PHONY: browser-check browser-readiness browser-migration \
+        browser-execute verify-diana-window
+
+browser-check: ## Validate browser probe syntax and compilation
+	bash -n script/verification/browser/run-authority-readiness.sh
+	@work="$$(mktemp -d)"; \
+	trap 'rm -rf -- "$$work"' EXIT; \
+	bun build script/verification/browser/authority-readiness.ts \
+	    --target browser --format iife \
+	    --outfile "$$work/readiness.js"; \
+	bun build script/verification/browser/ownership-migration.ts \
+	    --target browser --format iife \
+	    --outfile "$$work/workflow.js"
+
+browser-readiness: ## Serve the read-only authority readiness probe
+	bash script/verification/browser/run-authority-readiness.sh
+
+browser-migration: ## Serve the explicit testnet ownership migration workflow
+	bash script/verification/browser/run-authority-readiness.sh --migration
+
+browser-execute: ## Serve the protected SET_PARAMETER testnet workflow
+	bash script/verification/browser/run-authority-readiness.sh --execute
+
+verify-diana-window: ## Verify native admission using TX=<EVM hash>
+	@test -n "$(TX)" || { echo "Usage: make verify-diana-window TX=<hash>"; exit 1; }
+	python3 script/verification/verify-diana-automatic-window.py \
+	    "$(TX)" \
+	    qor1p8jmh25rtcvkg62h7ngg40nnafl4hgn2wjx89k
