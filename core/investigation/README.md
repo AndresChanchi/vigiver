@@ -1,8 +1,8 @@
 # EVM investigation — observation boundary v1
 
-Status: deterministic collector, bounded HTTP JSON-RPC read adapter and
-Diana historical integration tooling. Live validation requires capture and
-reproduction of the historical evidence.
+Status: deterministic collector, bounded HTTP JSON-RPC read adapter,
+reproduced Diana historical evidence, observation integrity and reference
+authority/mitigation assessment. External EVM integration remains open.
 
 ## Scope
 
@@ -176,6 +176,51 @@ permission assessment. Public network integration is established only when
 capture and reproduction succeed in the intended environment. Browser CORS
 remains separately evaluated; the Bun CLI does not establish browser access.
 
+## Deterministic reference assessment
+
+`evm/observation-integrity.ts` reconstructs a v1 observation offline through
+its original collector using recorded data. It compares canonical JSON,
+the duplicated observation object, runtime SHA-256 and evidence SHA-256.
+It accepts parsed JSON evidence, not executable objects. An attacker who
+fabricates a consistent observation and recomputes its commitments can still
+pass self-consistency; neither integrity nor a source label authenticates RPC.
+
+`assessment/administrative-authority.ts` recognizes only the reviewed Diana
+reference target at its exact chain and address, using the runtime SHA-256
+preserved by the Keccak-checked historical integration and the manifest's
+source revision. It uses the known target source semantics, not selector
+heuristics. The reference controller requires matching chain, address,
+height, hash, timestamp, source label and pinned runtime SHA-256. Its
+`owner()` probe is not interpreted. Empty code does not establish EOA status;
+unknown code with a returned owner word does not establish authority.
+
+`assessment/mitigation.ts` recomputes the finding before classifying it:
+
+| Outcome | Meaning |
+|---|---|
+| transfer-path-conditional | Recognized target with a non-controller owner; current owner execution capability, recipient configuration, irreversibility, simulation, authorization and postconditions remain to be checked. |
+| onward-transfer-unsupported | Matching reference v1 controller owns the target; its reviewed action set does not permit onward transfer or recovery. |
+| insufficient-evidence | Owner or matching controller evidence is unavailable or unresolved. |
+| unsupported-target | Empty runtime or unrecognized reference instance. No supported mitigation rule. |
+
+Every outcome has `executionAuthorized: false`. No calldata, signer, live
+key status, account type, key algorithm or transaction is inferred. No
+claim is made that a controller is currently active or that a historical
+owner can still execute. The controller's on-chain verification and actual
+historical operation are distinct evidence from this read-only assessment.
+
+`integration/diana-assessment.ts` checks all seven reproduced observation
+commitments in order and derives four findings. Only the committed observation
+content and stage/role order are used; duplicated integration metadata such
+as `expectedOwner` is not an authority input. The CLI reads the committed
+bundle and emits JSON to stdout without accessing RPC, wallets or Foundry:
+
+    bun core/investigation/integration/diana-assessment.cli.ts
+
+The expected historical outcomes are two conditional transfer paths followed
+by two unsupported onward transfers. This is a reference-specific diagnosis,
+not a general contract analyzer or latest-state report.
+
 ## Test and next step
 
 From the repository root:
@@ -183,13 +228,18 @@ From the repository root:
     bun test core/investigation/evm/contract-observation.test.ts
     bun test core/investigation/evm/http-evm-reader.test.ts
     bun test core/investigation/integration/diana-authorization-v1.test.ts
+    bun test core/investigation/evm/observation-integrity.test.ts
+    bun test core/investigation/assessment/administrative-authority.test.ts
+    bun test core/investigation/assessment/mitigation.test.ts
+    bun test core/investigation/integration/diana-assessment.test.ts
     bun test core/
 
 The suite checks request validation, exact read sequence, block consistency,
 owner response classes, deterministic serialization and evidence binding,
-without network access. After historical Diana capture and reproduction, the next milestone
-defines deterministic permission assessment before external Arbitrum Sepolia
-investigation. No wallet, agent, frontend or Solidity change is required here.
+without network access. Historical Diana capture and reproduction passed for seven observations.
+The reference assessment is deliberately narrow. Next demonstrate external
+read-only Arbitrum Sepolia investigation without assuming its contracts
+support the Diana mitigation path. No wallet, agent, frontend or Solidity change is required here.
 
 References: [EIP-1474](https://eips.ethereum.org/EIPS/eip-1474) and
 [EIP-1898](https://eips.ethereum.org/EIPS/eip-1898).

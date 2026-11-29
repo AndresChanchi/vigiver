@@ -48,7 +48,11 @@ Network: Diana testnet (9800). Parameter 11, nonce 1, epoch 1, revoked false, ow
 | Deployment-time manifest | contracts/deployments/diana/authorization-v1.json |
 | Persistent evidence | contracts/evidence/diana/authorization-v1/ |
 
-The manifest describes initial state, not post-execution or latest state. The product agent, frontend, portable investigation engine, Concordium integration and registry are not delivered by this checkpoint.
+The manifest describes initial state, not post-execution or latest state. The product agent, frontend, Concordium integration and registry are not delivered by this checkpoint.
+
+## Investigation continuation
+
+Historical Diana collection and exact reproduction passed for seven observations at four anchors in `core/investigation/evidence/diana/authorization-v1-observations.json`. The read-only portable collector and bounded HTTP reader are implemented. Observation integrity, reviewed reference-runtime authority rules and historical mitigation findings are implemented in `core/investigation/evm/`, `core/investigation/assessment/` and `core/investigation/integration/`. Use `bun test core/` and `bun core/investigation/integration/diana-assessment.cli.ts` for the current regression and offline diagnosis gates. Unknown targets remain unsupported for mitigation. This does not establish a current key, current authorization, general EVM permissions or an onward migration path.
 
 ## Environment and verification
 
@@ -79,4 +83,4 @@ Historical verification does not sign or broadcast. Do not use migration or exec
 
 ## Recommended continuation
 
-Next: deterministic EVM investigation through TDD, with typed evidence and explicit supported/unsupported mitigation outcomes. Inspect actual permissions, then demonstrate read-only Arbitrum Sepolia investigation. Establish Concordium identity and proposal attribution; connect bounded agent tools; integrate accessible proposal review and wallet authorization. Registry remains accepted but not implemented; successor-safe release design is outstanding. See [Roadmap](ROADMAP.md). Do not begin a new phase until the developer chooses it.
+Next: demonstrate read-only Arbitrum Sepolia investigation; distinguish unknown contract semantics from supported mitigation. Extend deterministic permission rules only against reviewed implementations and sufficient evidence. Establish Concordium identity and proposal attribution; connect bounded agent tools; integrate accessible proposal review and wallet authorization. Registry remains accepted but not implemented; successor-safe release design is outstanding. See [Roadmap](ROADMAP.md). Do not begin a new phase until the developer chooses it.

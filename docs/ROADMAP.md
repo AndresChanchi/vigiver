@@ -91,12 +91,18 @@ This is the recommended next product-oriented vertical slice. Begin with a deter
 
 ### Investigation
 
-- [ ] Implement a portable EVM investigation capability.
+- [x] Implement a portable EVM investigation capability (runtime and bounded owner probe).
 - [ ] Inspect contract bytecode, ownership and relevant permissions.
 - [ ] Identify supported authority-transfer mechanisms.
-- [ ] Produce structured, reproducible findings.
-- [ ] Identify unavailable or unsafe mitigation paths.
+- [x] Produce structured, reproducible findings for the reviewed Diana reference.
+- [x] Identify unavailable mitigation paths for the reference and explicitly reject unsupported targets.
 - [ ] Demonstrate external read-only investigation on Arbitrum Sepolia.
+
+The seven historical Diana observations have been reproduced. Exact-runtime
+reference assessment distinguishes conditional ownership transfer from v1's
+unsupported onward migration. General permission analysis and external
+Arbitrum integration remain open; a successful owner probe is not proof of
+administrative authority.
 
 ### Agent
 

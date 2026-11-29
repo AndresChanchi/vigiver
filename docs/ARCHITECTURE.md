@@ -10,7 +10,7 @@ Artificial intelligence supports decision-making. Deterministic mechanisms and s
 
 ## Implementation status
 
-The diagrams below describe the target architecture, not a deployed complete application. The current vertical slice implements the TypeScript authorization domain, native PQC verification and registered-key adapters, immutable controller, reference target, developer QoreX workflows and historical verification tools. The portable investigation engine, agent, Concordium attribution, product frontend and registry remain future components.
+The diagrams below describe the target architecture, not a deployed complete application. The current vertical slice implements the TypeScript authorization domain, native PQC verification and registered-key adapters, immutable controller, reference target, developer QoreX workflows and historical verification tools. The portable EVM observation engine, bounded HTTP reader and reference-specific authority and mitigation assessment are implemented; external network assessment, agent, Concordium attribution, product frontend and registry remain future components.
 
 See [Current State](CURRENT_STATE.md).
 

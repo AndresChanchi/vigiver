@@ -212,9 +212,10 @@ This establishes the reference protected execution component, not the complete a
 | Canonical authorization | Implemented and live-tested |
 | Ownership migration and protected execution | Confirmed on Diana |
 | Automatic native transaction admission | Reconciled for the reference workflow |
-| Local regression gate | 198 Solidity and 20 TypeScript tests passed |
+| Local regression gate | 198 Solidity tests passed at the authorization checkpoint; run `bun test core/` for the current TypeScript gate |
 | Developer wallet tooling | QoreX-specific browser workflows |
-| Portable investigation, agent, Concordium attribution, product UI | Planned |
+| Portable EVM investigation | Historical Diana observations reproduced; reference-only authority and mitigation assessment |
+| Agent, Concordium attribution, product UI | Planned |
 | Immutable on-chain release registry | Specified, not implemented |
 | Successor migration and recovery | Not implemented |
 
