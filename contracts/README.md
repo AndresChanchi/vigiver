@@ -264,7 +264,7 @@ Interfaces, libraries, and abstractions are located near the domain responsibili
 | Protected administrative controller | Implemented; locally tested |
 | Controlled administrative target | Implemented; locally tested |
 | Native key synchronization | Disabled |
-| Stateful controller invariants | Pending |
+| Stateful controller invariants | Implemented; locally tested |
 | Immutable contract registry | Specified |
 | Live application deployment | Pending |
 

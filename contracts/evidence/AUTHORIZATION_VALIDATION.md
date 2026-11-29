@@ -1,5 +1,9 @@
 # Authorization v1 validation
 
+> Historical validation baseline.
+> Subsequent stateful campaigns are documented in
+> [Authorization Invariants](AUTHORIZATION_INVARIANTS.md).
+
 ## Scope
 
 Validation recorded on 2026-11-28.
