@@ -265,6 +265,7 @@ Interfaces, libraries, and abstractions are located near the domain responsibili
 | Controlled administrative target | Implemented; locally tested |
 | Native key synchronization | Disabled |
 | Stateful controller invariants | Implemented; locally tested |
+| Atomic executor composition | Locally tested; test-only executor |
 | Immutable contract registry | Specified |
 | Live application deployment | Pending |
 
@@ -279,6 +280,9 @@ See the [Authorization Specification](specifications/AUTHORIZATION.md)
 for the protocol requirements and
 [Authorization Validation](evidence/AUTHORIZATION_VALIDATION.md)
 for the current security evidence and remaining limitations.
+
+Additional composition and resource validation is documented in
+[Authorization Composition](evidence/AUTHORIZATION_COMPOSITION.md).
 
 ## Development commands
 
