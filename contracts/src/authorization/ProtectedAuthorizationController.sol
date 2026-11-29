@@ -102,7 +102,9 @@ contract ProtectedAuthorizationController {
         bytes32 evidenceHash
     );
 
-    event ParameterChanged(bytes32 indexed authorizationId, uint256 previousValue, uint256 newValue);
+    event ParameterChanged(
+        bytes32 indexed authorizationId, uint256 previousValue, uint256 newValue
+    );
 
     event PolicyInvalidated(bytes32 indexed authorizationId, uint256 newPolicyEpoch);
 
@@ -142,6 +144,10 @@ contract ProtectedAuthorizationController {
             revert TargetCodeMismatch();
         }
 
+        if (authority == address(0)) {
+            revert QorePqcKeyRegistry.InvalidAuthority();
+        }
+
         (, bytes32 keyHash) = QorePqcKeyRegistry.requireEligibleKey(authority);
 
         // Check that the required typed target getters are callable.
@@ -160,7 +166,9 @@ contract ProtectedAuthorizationController {
 
         s_previouslyAdmittedKeys[keyHash] = true;
 
-        emit ControllerBootstrapped(authority, target, keyHash, expectedTargetCodeHash, initialOwner, initialParameter);
+        emit ControllerBootstrapped(
+            authority, target, keyHash, expectedTargetCodeHash, initialOwner, initialParameter
+        );
     }
 
     /*//////////////////////////////////////////////////////////////
@@ -169,7 +177,9 @@ contract ProtectedAuthorizationController {
 
     /// @notice Returns the current controller-state commitment.
     function controlState() public view returns (bytes32) {
-        return keccak256(abi.encode(i_authority, s_admittedKeyHash, s_policyEpoch, s_nextNonce, s_revoked));
+        return keccak256(
+            abi.encode(i_authority, s_admittedKeyHash, s_policyEpoch, s_nextNonce, s_revoked)
+        );
     }
 
     /// @notice Returns the current supported target-state commitment.
@@ -185,51 +195,80 @@ contract ProtectedAuthorizationController {
     /// @notice Executes an exact, currently valid PQC authorization.
     /// @dev No arbitrary target, selector, calldata or native-value transfer.
     ///      Every protected action shares the same reentrancy boundary.
-    function execute(AuthorizationMessage.Envelope calldata e, bytes calldata signature) external payable nonReentrant {
+    function execute(AuthorizationMessage.Envelope calldata e, bytes calldata signature)
+        external
+        nonReentrant
+    {
         _validateCommon(e);
 
-        uint256 previousParameter;
-        bytes32 currentState;
-
         if (e.action == SET_PARAMETER) {
-            (currentState, previousParameter) = _readTargetState();
-        } else {
-            currentState = controlState();
+            (bytes32 currentState, uint256 previousParameter) = _readTargetState();
+
+            bytes32 authorizationId = _authorizeAndConsume(e, signature, currentState);
+
+            _emitAuthorizationExecuted(e, authorizationId);
+
+            emit ParameterChanged(authorizationId, previousParameter, e.argument);
+
+            // Any failed interaction or postcondition reverts
+            // nonce consumption and both events atomically.
+            _executeParameter(e.argument);
+
+            return;
         }
 
+        bytes32 controlAuthorizationId = _authorizeAndConsume(e, signature, controlState());
+
+        if (e.action == INVALIDATE) {
+            s_policyEpoch = e.policyEpoch + 1;
+
+            _emitAuthorizationExecuted(e, controlAuthorizationId);
+
+            emit PolicyInvalidated(controlAuthorizationId, s_policyEpoch);
+        } else if (e.action == REVOKE) {
+            s_policyEpoch = e.policyEpoch + 1;
+            s_revoked = true;
+
+            _emitAuthorizationExecuted(e, controlAuthorizationId);
+
+            emit PermanentRevocation(controlAuthorizationId, s_policyEpoch);
+        } else {
+            revert UnsupportedAction();
+        }
+    }
+
+    /// @dev Validates the signed state and consumes the sequential nonce.
+    ///      A later revert rolls back consumption atomically.
+    function _authorizeAndConsume(
+        AuthorizationMessage.Envelope calldata e,
+        bytes calldata signature,
+        bytes32 currentState
+    ) private returns (bytes32 authorizationId) {
         if (e.expectedState != currentState) {
             revert ExpectedStateMismatch();
         }
 
-        bytes32 authorizationId = _verifyAuthorization(e, signature);
+        authorizationId = _verifyAuthorization(e, signature);
 
-        // Consume before any mutable external interaction.
-        // Reverting the transaction restores the previous nonce.
         s_nextNonce = e.nonce + 1;
+    }
 
-        if (e.action == SET_PARAMETER) {
-            _executeParameter(e.argument);
-        } else if (e.action == INVALIDATE) {
-            s_policyEpoch = e.policyEpoch + 1;
-        } else if (e.action == REVOKE) {
-            s_policyEpoch = e.policyEpoch + 1;
-            s_revoked = true;
-        } else {
-            revert UnsupportedAction();
-        }
-
-        // Success events describe committed transitions only.
+    /// @dev Records an authorized transition. If execution or a
+    ///      required postcondition reverts, its logs are discarded.
+    function _emitAuthorizationExecuted(
+        AuthorizationMessage.Envelope calldata e,
+        bytes32 authorizationId
+    ) private {
         emit AuthorizationExecuted(
-            authorizationId, i_authority, e.executor, e.action, e.target, e.nonce, e.policyEpoch, e.evidenceHash
+            authorizationId,
+            i_authority,
+            e.executor,
+            e.action,
+            e.target,
+            e.nonce,
+            e.policyEpoch,
+            e.evidenceHash
         );
-
-        if (e.action == SET_PARAMETER) {
-            emit ParameterChanged(authorizationId, previousParameter, e.argument);
-        } else if (e.action == INVALIDATE) {
-            emit PolicyInvalidated(authorizationId, s_policyEpoch);
-        } else {
-            emit PermanentRevocation(authorizationId, s_policyEpoch);
-        }
     }
 
     /*//////////////////////////////////////////////////////////////
@@ -255,7 +294,7 @@ contract ProtectedAuthorizationController {
             revert InvalidExecutor();
         }
 
-        if (e.value != 0 || msg.value != 0) {
+        if (e.value != 0) {
             revert InvalidValue();
         }
 
@@ -303,6 +342,9 @@ contract ProtectedAuthorizationController {
             revert InvalidValidityInterval();
         }
 
+        // AUTH-TIME-001: Signed validity uses consensus time, not wall-clock time.
+        // See evidence/AUTHORIZATION_VALIDATION.md.
+        // forge-lint: disable-next-line(block-timestamp)
         if (block.timestamp < validAfter || block.timestamp >= validBefore) {
             revert AuthorizationNotActive();
         }
@@ -312,17 +354,17 @@ contract ProtectedAuthorizationController {
                             CRYPTOGRAPHIC POLICY
     //////////////////////////////////////////////////////////////*/
 
-    function _verifyAuthorization(AuthorizationMessage.Envelope calldata e, bytes calldata signature)
-        private
-        view
-        returns (bytes32)
-    {
+    function _verifyAuthorization(
+        AuthorizationMessage.Envelope calldata e,
+        bytes calldata signature
+    ) private view returns (bytes32) {
         if (e.keyHash != s_admittedKeyHash) {
             revert KeyCommitmentMismatch();
         }
 
         // The trusted verification key is never supplied by the executor.
-        bytes memory publicKey = QorePqcKeyRegistry.requireMatchingKey(i_authority, s_admittedKeyHash);
+        bytes memory publicKey =
+            QorePqcKeyRegistry.requireMatchingKey(i_authority, s_admittedKeyHash);
 
         bytes memory message = AuthorizationMessage.framed(e);
 
@@ -337,7 +379,11 @@ contract ProtectedAuthorizationController {
                              TARGET EXECUTION
     //////////////////////////////////////////////////////////////*/
 
-    function _readTargetState() private view returns (bytes32 commitment, uint256 currentParameter) {
+    function _readTargetState()
+        private
+        view
+        returns (bytes32 commitment, uint256 currentParameter)
+    {
         if (i_target.codehash != i_targetCodeHash) {
             revert TargetCodeMismatch();
         }
@@ -350,7 +396,8 @@ contract ProtectedAuthorizationController {
 
         currentParameter = IProtectedTarget(i_target).parameter();
 
-        commitment = keccak256(abi.encode(i_target, i_targetCodeHash, currentOwner, currentParameter));
+        commitment =
+            keccak256(abi.encode(i_target, i_targetCodeHash, currentOwner, currentParameter));
     }
 
     function _executeParameter(uint256 newValue) private {

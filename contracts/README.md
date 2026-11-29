@@ -259,9 +259,12 @@ Interfaces, libraries, and abstractions are located near the domain responsibili
 | Public QoreSign verification fixtures | Available |
 | Verification unit tests | Available |
 | Verification fuzz tests | Available |
-| Registered-key validation | Planned |
-| Canonical authorization serialization | Planned |
-| Protected administrative controller | Planned |
+| Registered-key validation | Implemented; locally tested |
+| Canonical authorization serialization | Implemented; locally tested |
+| Protected administrative controller | Implemented; locally tested |
+| Controlled administrative target | Implemented; locally tested |
+| Native key synchronization | Disabled |
+| Stateful controller invariants | Pending |
 | Immutable contract registry | Specified |
 | Live application deployment | Pending |
 
@@ -273,11 +276,17 @@ registered-key eligibility, replay protection or execution
 permission.
 
 See the [Authorization Specification](specifications/AUTHORIZATION.md)
-for the requirements of the next implementation stage.
+for the protocol requirements and
+[Authorization Validation](evidence/AUTHORIZATION_VALIDATION.md)
+for the current security evidence and remaining limitations.
 
 ## Development commands
 
 All commands below are intended to run from `contracts/`.
+
+From the repository root, use `make -C contracts <target>`.
+Direct Foundry commands must use the contracts project root
+to preserve the canonical configuration.
 
 The Makefile provides the standard development workflow:
 

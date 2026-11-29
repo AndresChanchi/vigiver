@@ -10,7 +10,8 @@ contract AdversarialProtectedTarget is IProtectedTarget {
         RevertExecution,
         IgnoreParameter,
         ChangeOwner,
-        Reenter
+        Reenter,
+        ReenterAndContinue
     }
 
     error UnauthorizedOwner();
@@ -24,6 +25,9 @@ contract AdversarialProtectedTarget is IProtectedTarget {
 
     address private s_reentryController;
     bytes private s_reentryCalldata;
+
+    bool public reentrySucceeded;
+    bytes public reentryResponse;
 
     constructor(uint256 initialParameter) {
         owner = msg.sender;
@@ -70,6 +74,13 @@ contract AdversarialProtectedTarget is IProtectedTarget {
         if (mode == Mode.ChangeOwner) {
             parameter = newValue;
             owner = address(0xBAD);
+            return;
+        }
+
+        if (mode == Mode.ReenterAndContinue) {
+            (reentrySucceeded, reentryResponse) = s_reentryController.call(s_reentryCalldata);
+
+            parameter = newValue;
             return;
         }
 

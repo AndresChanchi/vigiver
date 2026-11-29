@@ -2,8 +2,11 @@
 pragma solidity 0.8.39;
 
 import {Test} from "forge-std/Test.sol";
+import {Vm} from "forge-std/Vm.sol";
 
-import {ProtectedAuthorizationController} from "../../../src/authorization/ProtectedAuthorizationController.sol";
+import {
+    ProtectedAuthorizationController
+} from "../../../src/authorization/ProtectedAuthorizationController.sol";
 
 import {AuthorizationMessage} from "../../../src/authorization/AuthorizationMessage.sol";
 
@@ -15,9 +18,13 @@ import {
     IQorePqcKeyStatusPrecompile
 } from "../../../src/cryptography/qorechain/interfaces/IQorePqcKeyStatusPrecompile.sol";
 
-import {IQorePqcVerifyPrecompile} from "../../../src/cryptography/qorechain/interfaces/IQorePqcVerifyPrecompile.sol";
+import {
+    IQorePqcVerifyPrecompile
+} from "../../../src/cryptography/qorechain/interfaces/IQorePqcVerifyPrecompile.sol";
 
-import {AdversarialProtectedTarget} from "../../helpers/authorization/AdversarialProtectedTarget.sol";
+import {
+    AdversarialProtectedTarget
+} from "../../helpers/authorization/AdversarialProtectedTarget.sol";
 
 contract ProtectedAuthorizationControllerTest is Test {
     /*//////////////////////////////////////////////////////////////
@@ -88,7 +95,11 @@ contract ProtectedAuthorizationControllerTest is Test {
 
         // No signature is valid unless a test explicitly approves
         // the exact verification calldata.
-        vm.mockCall(PQC_VERIFY, abi.encodePacked(IQorePqcVerifyPrecompile.pqcVerify.selector), abi.encode(false));
+        vm.mockCall(
+            PQC_VERIFY,
+            abi.encodePacked(IQorePqcVerifyPrecompile.pqcVerify.selector),
+            abi.encode(false)
+        );
 
         s_target = new AdversarialProtectedTarget(10);
 
@@ -96,7 +107,8 @@ contract ProtectedAuthorizationControllerTest is Test {
 
         vm.prank(DEPLOYER);
 
-        s_controller = new ProtectedAuthorizationController(AUTHORITY, address(s_target), targetCodeHash);
+        s_controller =
+            new ProtectedAuthorizationController(AUTHORITY, address(s_target), targetCodeHash);
 
         // Separate owner-authorized migration.
         s_target.transferOwnership(address(s_controller));
@@ -143,13 +155,17 @@ contract ProtectedAuthorizationControllerTest is Test {
 
         vm.expectRevert(ProtectedAuthorizationController.InvalidNetwork.selector);
 
-        new ProtectedAuthorizationController(AUTHORITY, address(s_target), address(s_target).codehash);
+        new ProtectedAuthorizationController(
+            AUTHORITY, address(s_target), address(s_target).codehash
+        );
     }
 
     function testBootstrapRejectsZeroAuthority() public {
         vm.expectRevert(QorePqcKeyRegistry.InvalidAuthority.selector);
 
-        new ProtectedAuthorizationController(address(0), address(s_target), address(s_target).codehash);
+        new ProtectedAuthorizationController(
+            address(0), address(s_target), address(s_target).codehash
+        );
     }
 
     function testBootstrapRejectsUnregisteredAuthority() public {
@@ -157,7 +173,9 @@ contract ProtectedAuthorizationControllerTest is Test {
 
         vm.expectRevert(QorePqcKeyRegistry.KeyNotRegistered.selector);
 
-        new ProtectedAuthorizationController(AUTHORITY, address(s_target), address(s_target).codehash);
+        new ProtectedAuthorizationController(
+            AUTHORITY, address(s_target), address(s_target).codehash
+        );
     }
 
     function testBootstrapRejectsAuthorityWithoutPossession() public {
@@ -165,7 +183,9 @@ contract ProtectedAuthorizationControllerTest is Test {
 
         vm.expectRevert(QorePqcKeyRegistry.PossessionNotProven.selector);
 
-        new ProtectedAuthorizationController(AUTHORITY, address(s_target), address(s_target).codehash);
+        new ProtectedAuthorizationController(
+            AUTHORITY, address(s_target), address(s_target).codehash
+        );
     }
 
     function testBootstrapRejectsTargetWithoutCode() public {
@@ -219,6 +239,29 @@ contract ProtectedAuthorizationControllerTest is Test {
 
         assertEq(s_controller.s_nextNonce(), 1);
         assertEq(s_target.parameter(), 200);
+    }
+
+    function testRejectsReplayWithoutParameterChange() public {
+        AuthorizationMessage.Envelope memory e = _parameterAuthorization(10);
+
+        _approve(e);
+        _submit(e);
+
+        // The target commitment is deliberately unchanged.
+        assertEq(s_controller.targetState(), e.expectedState);
+        assertEq(s_target.parameter(), 10);
+        assertEq(s_controller.s_nextNonce(), 1);
+
+        vm.recordLogs();
+
+        _reject(e, ProtectedAuthorizationController.InvalidNonce.selector);
+
+        Vm.Log[] memory logs = vm.getRecordedLogs();
+
+        assertEq(logs.length, 0);
+        assertEq(s_controller.s_nextNonce(), 1);
+        assertEq(s_controller.s_policyEpoch(), 1);
+        assertEq(s_target.parameter(), 10);
     }
 
     function testRejectsConventionalDeployerWithoutAuthorization() public {
@@ -347,15 +390,58 @@ contract ProtectedAuthorizationControllerTest is Test {
 
         _approve(e);
 
-        vm.expectRevert(ProtectedAuthorizationController.InvalidValue.selector);
+        bytes memory callData =
+            abi.encodeCall(ProtectedAuthorizationController.execute, (e, s_signature));
+
+        uint256 executorBalance = EXECUTOR.balance;
 
         vm.prank(EXECUTOR);
 
-        s_controller.execute{value: 1}(e, s_signature);
+        (bool success,) = address(s_controller).call{value: 1}(callData);
 
+        assertFalse(success);
         assertEq(address(s_controller).balance, 0);
+        assertEq(EXECUTOR.balance, executorBalance);
 
         _assertInitialState();
+
+        // Positive control: identical authorization without native value.
+        _submit(e);
+
+        assertEq(s_target.parameter(), 200);
+        assertEq(s_controller.s_nextNonce(), 1);
+    }
+
+    function testRejectsPlainNativeTransfer() public {
+        uint256 executorBalance = EXECUTOR.balance;
+
+        vm.prank(EXECUTOR);
+
+        (bool success,) = address(s_controller).call{value: 1}("");
+
+        assertFalse(success);
+        assertEq(address(s_controller).balance, 0);
+        assertEq(EXECUTOR.balance, executorBalance);
+
+        _assertInitialState();
+    }
+
+    function testForcedBalanceDoesNotAffectAuthorization() public {
+        // Model an unsolicited balance independently of its origin.
+        vm.deal(address(s_controller), 1 ether);
+
+        AuthorizationMessage.Envelope memory e = _parameterAuthorization(200);
+
+        _approve(e);
+        _submit(e);
+
+        assertEq(address(s_controller).balance, 1 ether);
+        assertEq(s_target.parameter(), 200);
+        assertEq(s_target.owner(), address(s_controller));
+
+        assertEq(s_controller.s_nextNonce(), 1);
+        assertEq(s_controller.s_policyEpoch(), 1);
+        assertFalse(s_controller.s_revoked());
     }
 
     function testRejectsMissingEvidenceCommitment() public {
@@ -621,8 +707,9 @@ contract ProtectedAuthorizationControllerTest is Test {
 
         _mockKeyStatus(true, 1, replacement, true);
 
-        bytes memory expectedError =
-            abi.encodeWithSelector(QorePqcKeyRegistry.KeyCommitmentMismatch.selector, s_keyHash, replacementHash);
+        bytes memory expectedError = abi.encodeWithSelector(
+            QorePqcKeyRegistry.KeyCommitmentMismatch.selector, s_keyHash, replacementHash
+        );
 
         vm.expectRevert(expectedError);
 
@@ -740,7 +827,8 @@ contract ProtectedAuthorizationControllerTest is Test {
         _approve(outer);
         _approve(inner);
 
-        bytes memory reentryCalldata = abi.encodeCall(ProtectedAuthorizationController.execute, (inner, s_signature));
+        bytes memory reentryCalldata =
+            abi.encodeCall(ProtectedAuthorizationController.execute, (inner, s_signature));
 
         s_target.configureReentry(address(s_controller), reentryCalldata);
 
@@ -754,6 +842,108 @@ contract ProtectedAuthorizationControllerTest is Test {
     /*//////////////////////////////////////////////////////////////
                              CONTROL OPERATIONS
     //////////////////////////////////////////////////////////////*/
+
+    function testLeavesNoLogsWhenTargetExecutionReverts() public {
+        _assertFailedTransitionLeavesNoLogs(
+            AdversarialProtectedTarget.Mode.RevertExecution,
+            AdversarialProtectedTarget.IntentionalTargetFailure.selector
+        );
+    }
+
+    function testLeavesNoLogsWhenParameterPostconditionFails() public {
+        _assertFailedTransitionLeavesNoLogs(
+            AdversarialProtectedTarget.Mode.IgnoreParameter,
+            ProtectedAuthorizationController.TargetPostconditionFailed.selector
+        );
+    }
+
+    function testLeavesNoLogsWhenOwnershipPostconditionFails() public {
+        _assertFailedTransitionLeavesNoLogs(
+            AdversarialProtectedTarget.Mode.ChangeOwner,
+            ProtectedAuthorizationController.TargetOwnershipMismatch.selector
+        );
+    }
+
+    function testEmitsExactParameterTransition() public {
+        AuthorizationMessage.Envelope memory e = _parameterAuthorization(200);
+
+        _approve(e);
+
+        vm.recordLogs();
+
+        _submit(e);
+
+        Vm.Log[] memory logs = vm.getRecordedLogs();
+
+        _assertParameterTransitionLogs(logs, e, 10);
+
+        assertEq(s_target.parameter(), 200);
+        assertEq(s_controller.s_nextNonce(), 1);
+    }
+
+    function testCaughtReentryCannotAlterOuterTransition() public {
+        AuthorizationMessage.Envelope memory outer = _parameterAuthorization(200);
+
+        AuthorizationMessage.Envelope memory inner = _controlAuthorization(INVALIDATE);
+
+        // The inner authorization is deliberately valid except for reentry.
+        inner.executor = address(s_target);
+        inner.nonce = 1;
+        inner.expectedState = _controlState(1, 1, false);
+
+        _approve(outer);
+        _approve(inner);
+
+        s_target.configureReentry(
+            address(s_controller),
+            abi.encodeCall(ProtectedAuthorizationController.execute, (inner, s_signature))
+        );
+
+        s_target.setMode(AdversarialProtectedTarget.Mode.ReenterAndContinue);
+
+        vm.recordLogs();
+
+        _submit(outer);
+
+        Vm.Log[] memory logs = vm.getRecordedLogs();
+
+        assertFalse(s_target.reentrySucceeded());
+
+        assertEq(
+            s_target.reentryResponse(),
+            abi.encodeWithSelector(ProtectedAuthorizationController.ReentrantExecution.selector)
+        );
+
+        assertEq(s_controller.s_nextNonce(), 1);
+        assertEq(s_controller.s_policyEpoch(), 1);
+        assertEq(s_controller.s_admittedKeyHash(), s_keyHash);
+        assertFalse(s_controller.s_revoked());
+
+        assertEq(s_target.owner(), address(s_controller));
+        assertEq(s_target.parameter(), 200);
+
+        _assertParameterTransitionLogs(logs, outer, 10);
+
+        // The mutex must be released after successful outer execution.
+        s_target.setMode(AdversarialProtectedTarget.Mode.Normal);
+
+        AuthorizationMessage.Envelope memory next = _parameterAuthorization(300);
+
+        _approve(next);
+
+        vm.recordLogs();
+
+        _submit(next);
+
+        Vm.Log[] memory nextLogs = vm.getRecordedLogs();
+
+        _assertParameterTransitionLogs(nextLogs, next, 200);
+
+        assertEq(s_target.parameter(), 300);
+        assertEq(s_controller.s_nextNonce(), 2);
+        assertEq(s_controller.s_policyEpoch(), 1);
+        assertFalse(s_controller.s_revoked());
+    }
 
     function testInvalidationAdvancesNonceAndEpoch() public {
         AuthorizationMessage.Envelope memory e = _controlAuthorization(INVALIDATE);
@@ -889,7 +1079,11 @@ contract ProtectedAuthorizationControllerTest is Test {
         e.validBefore = NOW + 3600;
     }
 
-    function _parameterAuthorization(uint256 newValue) internal view returns (AuthorizationMessage.Envelope memory e) {
+    function _parameterAuthorization(uint256 newValue)
+        internal
+        view
+        returns (AuthorizationMessage.Envelope memory e)
+    {
         e = _baseAuthorization();
 
         e.target = address(s_target);
@@ -899,7 +1093,11 @@ contract ProtectedAuthorizationControllerTest is Test {
         e.evidenceHash = EVIDENCE;
     }
 
-    function _controlAuthorization(uint8 action) internal view returns (AuthorizationMessage.Envelope memory e) {
+    function _controlAuthorization(uint8 action)
+        internal
+        view
+        returns (AuthorizationMessage.Envelope memory e)
+    {
         e = _baseAuthorization();
 
         e.target = address(s_controller);
@@ -909,11 +1107,21 @@ contract ProtectedAuthorizationControllerTest is Test {
     }
 
     function _targetState() internal view returns (bytes32) {
-        return
-            keccak256(abi.encode(address(s_target), address(s_target).codehash, s_target.owner(), s_target.parameter()));
+        return keccak256(
+            abi.encode(
+                address(s_target),
+                address(s_target).codehash,
+                s_target.owner(),
+                s_target.parameter()
+            )
+        );
     }
 
-    function _controlState(uint256 epoch, uint256 nonce, bool revoked) internal view returns (bytes32) {
+    function _controlState(uint256 epoch, uint256 nonce, bool revoked)
+        internal
+        view
+        returns (bytes32)
+    {
         return keccak256(abi.encode(AUTHORITY, s_keyHash, epoch, nonce, revoked));
     }
 
@@ -921,15 +1129,28 @@ contract ProtectedAuthorizationControllerTest is Test {
         return abi.encodeCall(IQorePqcKeyStatusPrecompile.pqcKeyStatus, (AUTHORITY));
     }
 
-    function _mockKeyStatus(bool registered, uint8 algorithm, bytes memory publicKey, bool possession) internal {
-        vm.mockCall(PQC_KEY_STATUS, _registryCalldata(), abi.encode(registered, algorithm, publicKey, possession));
+    function _mockKeyStatus(
+        bool registered,
+        uint8 algorithm,
+        bytes memory publicKey,
+        bool possession
+    ) internal {
+        vm.mockCall(
+            PQC_KEY_STATUS,
+            _registryCalldata(),
+            abi.encode(registered, algorithm, publicKey, possession)
+        );
     }
 
-    function _verificationCalldata(AuthorizationMessage.Envelope memory e) internal view returns (bytes memory) {
-        return
-            abi.encodeCall(
-                IQorePqcVerifyPrecompile.pqcVerify, (s_publicKey, s_signature, AuthorizationMessage.framed(e))
-            );
+    function _verificationCalldata(AuthorizationMessage.Envelope memory e)
+        internal
+        view
+        returns (bytes memory)
+    {
+        return abi.encodeCall(
+            IQorePqcVerifyPrecompile.pqcVerify,
+            (s_publicKey, s_signature, AuthorizationMessage.framed(e))
+        );
     }
 
     function _approve(AuthorizationMessage.Envelope memory e) internal {
@@ -948,6 +1169,83 @@ contract ProtectedAuthorizationControllerTest is Test {
         vm.prank(EXECUTOR);
 
         s_controller.execute(e, s_signature);
+    }
+
+    function _assertFailedTransitionLeavesNoLogs(
+        AdversarialProtectedTarget.Mode mode,
+        bytes4 expectedError
+    ) internal {
+        AuthorizationMessage.Envelope memory e = _parameterAuthorization(200);
+
+        _approve(e);
+        s_target.setMode(mode);
+
+        vm.recordLogs();
+
+        _reject(e, expectedError);
+
+        Vm.Log[] memory logs = vm.getRecordedLogs();
+
+        assertEq(logs.length, 0);
+
+        _assertInitialState();
+
+        // Failure must not consume the authorization or lock the mutex.
+        s_target.setMode(AdversarialProtectedTarget.Mode.Normal);
+
+        vm.recordLogs();
+
+        _submit(e);
+
+        Vm.Log[] memory successfulLogs = vm.getRecordedLogs();
+
+        _assertParameterTransitionLogs(successfulLogs, e, 10);
+
+        assertEq(s_controller.s_nextNonce(), 1);
+        assertEq(s_controller.s_policyEpoch(), 1);
+        assertEq(s_target.parameter(), 200);
+        assertEq(s_target.owner(), address(s_controller));
+    }
+
+    function _assertParameterTransitionLogs(
+        Vm.Log[] memory logs,
+        AuthorizationMessage.Envelope memory e,
+        uint256 previousParameter
+    ) internal view {
+        bytes32 authorizationId = sha256(AuthorizationMessage.framed(e));
+
+        assertEq(logs.length, 2);
+
+        // AuthorizationExecuted
+        assertEq(logs[0].emitter, address(s_controller));
+        assertEq(logs[0].topics.length, 4);
+
+        assertEq(
+            logs[0].topics[0],
+            keccak256(
+                "AuthorizationExecuted(bytes32,address,address,uint8,address,uint256,uint256,bytes32)"
+            )
+        );
+
+        assertEq(logs[0].topics[1], authorizationId);
+
+        assertEq(logs[0].topics[2], bytes32(uint256(uint160(e.authority))));
+
+        assertEq(logs[0].topics[3], bytes32(uint256(uint160(e.executor))));
+
+        assertEq(
+            logs[0].data, abi.encode(e.action, e.target, e.nonce, e.policyEpoch, e.evidenceHash)
+        );
+
+        // ParameterChanged
+        assertEq(logs[1].emitter, address(s_controller));
+        assertEq(logs[1].topics.length, 2);
+
+        assertEq(logs[1].topics[0], keccak256("ParameterChanged(bytes32,uint256,uint256)"));
+
+        assertEq(logs[1].topics[1], authorizationId);
+
+        assertEq(logs[1].data, abi.encode(previousParameter, e.argument));
     }
 
     function _assertInitialState() internal view {

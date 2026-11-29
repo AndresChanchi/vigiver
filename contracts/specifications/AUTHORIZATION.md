@@ -366,8 +366,11 @@ The controller maintains the following security-relevant state:
 The native authority and target are fixed for the initial
 controller instance.
 
-Changing either requires an explicitly authorized migration
+Changing either requires a future explicitly authorized migration
 to a successor controller, rather than an unrestricted setter.
+
+The initial implementation does not provide an outbound
+ownership migration mechanism.
 
 No public initializer or default administrator may exist.
 
@@ -402,6 +405,20 @@ controller as its recognized administrator.
 
 The user and investigation engine must verify the controller's
 identity, bytecode, authority, and configuration before migration.
+
+The controller must not be revoked, and its admitted key must
+remain eligible under the native registry policy.
+
+These checks are application-level migration prerequisites.
+They are not enforced by the reference target's ownership
+transfer function.
+
+Transferring ownership to an incorrect, revoked, or otherwise
+unusable controller can permanently disable administration.
+
+The reference target supports immediate owner-authorized
+ownership transfer. The initial controller exposes no operation
+for transferring that ownership to a successor.
 
 ## 9. Expected state
 
@@ -492,8 +509,14 @@ Every initial operation requires:
 
 `msg.value == 0`
 
+The controller's execution entry point is nonpayable.
+The signed value field is independently required to be zero.
+
 Unsupported inputs must be rejected rather than normalized into
 a different operation.
+
+An unsolicited native balance must not influence authorization
+validity. The initial controller does not provide asset recovery.
 
 ## 11. Replay protection
 
@@ -514,8 +537,15 @@ Authorization consumption occurs before external interaction.
 
 Protected entry points must share a reentrancy boundary.
 
-If execution or its required on-chain postcondition fails,
-the entire transaction must revert, including nonce consumption.
+If execution or a required on-chain postcondition fails,
+the controller call must revert, including nonce consumption,
+state changes and logs produced within that call and its descendants.
+
+This guarantee does not imply recovery of transaction fees,
+native account nonces or native EVM authorization window budgets.
+
+An enclosing contract may catch the controller's revert without
+restoring unrelated effects outside the reverted call.
 
 The guarantee is at most one successful execution in the
 accepted chain history, not necessarily at most one attempt.
@@ -556,6 +586,13 @@ preconditions.
 Blockchain timestamps are evaluated under the network's
 timestamp rules, not an independently guaranteed wall clock.
 
+The signed interval is defined in seconds of EVM consensus time.
+It must not be interpreted as a strict elapsed wall-clock guarantee.
+
+Timestamp-based validity is an intentional protocol dependency.
+See the authorization validation evidence for the observed
+correspondence between Diana native and EVM timestamps.
+
 ## 13. Typed execution
 
 ### 13.1 SET_PARAMETER
@@ -572,13 +609,24 @@ Required conditions:
 Transition:
 
 1. Consume the authorization nonce.
-2. Call the supported target method with the signed argument.
-3. Verify that the target reports the intended parameter.
-4. Verify that the controller remains the recognized owner.
-5. Emit the successful authorization and operation event.
+2. Emit the authorization and parameter transition events.
+3. Call the supported target method with the signed argument.
+4. Verify that the target runtime code remains unchanged.
+5. Verify that the controller remains the recognized owner.
+6. Verify that the target reports the intended parameter.
 
-Failure to satisfy a required on-chain postcondition must revert
-the entire transaction.
+The reentrancy boundary must remain active throughout the
+transition, including all postcondition checks.
+
+Failure of the interaction or a required on-chain postcondition
+must revert the controller call, including nonce consumption,
+target state changes and emitted logs.
+
+For the reference target, the successful event order is:
+
+1. Controller: AuthorizationExecuted.
+2. Controller: ParameterChanged.
+3. Target: ParameterUpdated.
 
 No arbitrary selector or target is accepted.
 
@@ -933,8 +981,19 @@ signature representation.
 A successful event must correspond to the committed transition
 it describes.
 
+Evidence consumers must distinguish committed receipt logs from
+logs visible only in execution traces.
+
+They must verify the expected emitter address, transaction
+execution outcome and applicable chain confirmation requirements.
+
+Event signatures alone do not establish emitter authenticity.
+
 The event does not replace verification of the target's resulting
 state.
+
+Intermediate observations during contract execution must not
+be treated as committed transitions.
 
 Sensitive application data and private signing material must
 not be included in public evidence records.
