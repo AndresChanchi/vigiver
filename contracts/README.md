@@ -267,7 +267,10 @@ Interfaces, libraries, and abstractions are located near the domain responsibili
 | Stateful controller invariants | Implemented; locally tested |
 | Atomic executor composition | Locally tested; test-only executor |
 | Immutable contract registry | Specified |
-| Live application deployment | Pending |
+| Live target deployment | Verified on Diana |
+| Live controller deployment | Verified on Diana |
+| Automatic native authorization windows | Observed on Diana |
+| Protected administrative execution | Pending ownership migration |
 
 The existing `QorePqcVerifier` library establishes cryptographic
 signature validity.
@@ -283,6 +286,12 @@ for the current security evidence and remaining limitations.
 
 Additional composition and resource validation is documented in
 [Authorization Composition](evidence/AUTHORIZATION_COMPOSITION.md).
+
+Native executor and deployment evidence is documented in
+[Native Executor Validation](evidence/NATIVE_EXECUTOR_VALIDATION.md).
+
+Verified deployment addresses and initial state are recorded in
+[Authorization v1 Deployment](deployments/diana/authorization-v1.json).
 
 ## Development commands
 

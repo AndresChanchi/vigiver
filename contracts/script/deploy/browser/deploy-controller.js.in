@@ -1,0 +1,447 @@
+
+(async () => {
+    "use strict";
+
+    const PLAN = __PLAN__;
+
+    const native = window.qorex?.native;
+    const evm = window.qorex?.evm;
+
+    const RPC = "https://evm-testnet.qore.host";
+    const CHAIN = "qorechain-diana";
+
+    const STATUS_PRECOMPILE =
+        "0x0000000000000000000000000000000000000a02";
+
+    let submittedHash = null;
+
+    function require(condition, message) {
+        if (!condition) throw new Error(message);
+    }
+
+    function equalHex(actual, expected) {
+        return (
+            typeof actual === "string" &&
+            actual.toLowerCase() === expected.toLowerCase()
+        );
+    }
+
+    async function rpc(method, params = []) {
+        const allowed = [
+            "eth_chainId",
+            "eth_blockNumber",
+            "eth_getBlockByNumber",
+            "eth_getBalance",
+            "eth_getCode",
+            "eth_call",
+            "eth_estimateGas",
+            "eth_gasPrice",
+            "eth_getTransactionByHash",
+            "eth_getTransactionReceipt"
+        ];
+
+        require(
+            allowed.includes(method),
+            "Unsupported read-only RPC method"
+        );
+
+        const response = await fetch(RPC, {
+            method: "POST",
+            credentials: "omit",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                jsonrpc: "2.0",
+                id: 1,
+                method,
+                params
+            }),
+            signal: AbortSignal.timeout(30000)
+        });
+
+        require(response.ok, `HTTP ${response.status}`);
+
+        const body = await response.json();
+
+        require(
+            body.jsonrpc === "2.0" && body.id === 1,
+            "Invalid RPC response"
+        );
+
+        if (body.error) {
+            throw new Error(JSON.stringify(body.error));
+        }
+
+        require(
+            Object.hasOwn(body, "result"),
+            "Missing RPC result"
+        );
+
+        return body.result;
+    }
+
+    async function assertIdentity() {
+        require(native && evm, "QoreX unavailable");
+
+        require(
+            await evm.request({
+                method: "eth_chainId"
+            }) === PLAN.chainId,
+            "Unexpected wallet network"
+        );
+
+        require(
+            await rpc("eth_chainId") === PLAN.chainId,
+            "Unexpected RPC network"
+        );
+
+        const key = await native.getKey(CHAIN);
+
+        require(
+            key.algo === "ethsecp256k1" &&
+            key.bech32Address === PLAN.nativeAddress,
+            "Unexpected native executor"
+        );
+
+        const accounts = await evm.request({
+            method: "eth_accounts"
+        });
+
+        require(
+            accounts.length === 1 &&
+            equalHex(accounts[0], PLAN.executor),
+            "Unexpected EVM executor"
+        );
+    }
+
+    async function assertTarget(block) {
+        const runtime = await rpc(
+            "eth_getCode",
+            [PLAN.target, block]
+        );
+
+        require(
+            equalHex(runtime, PLAN.targetRuntime),
+            "Target runtime changed"
+        );
+
+        const owner = await rpc("eth_call", [{
+            to: PLAN.target,
+            data: PLAN.targetOwnerCall
+        }, block]);
+
+        require(
+            equalHex(
+                owner,
+                "0x" + PLAN.executor.slice(2).padStart(64, "0")
+            ),
+            "Target ownership changed"
+        );
+
+        const parameter = await rpc("eth_call", [{
+            to: PLAN.target,
+            data: PLAN.targetParameterCall
+        }, block]);
+
+        require(
+            equalHex(parameter, "0x" + "a".padStart(64, "0")),
+            "Target parameter changed"
+        );
+    }
+
+    async function assertAuthority(block) {
+        const status = await rpc("eth_call", [{
+            to: STATUS_PRECOMPILE,
+            data: PLAN.authorityStatusCall,
+            gas: "0x1e8480"
+        }, block]);
+
+        require(
+            equalHex(status, PLAN.authorityStatusExpected),
+            "Registered authority changed"
+        );
+    }
+
+    try {
+        console.log("=== Deployment preflight ===");
+
+        await assertIdentity();
+
+        const block = await rpc("eth_blockNumber");
+
+        await assertTarget(block);
+        await assertAuthority(block);
+
+        const tx = {
+            from: PLAN.executor,
+            data: PLAN.creation,
+            value: "0x0"
+        };
+
+        const price = BigInt(await rpc("eth_gasPrice"));
+
+        const estimate = BigInt(
+            await rpc("eth_estimateGas", [tx])
+        );
+
+        const gasLimit = BigInt(PLAN.gasLimit);
+
+        require(
+            price > 0n &&
+            price <= BigInt(PLAN.maxGasPrice),
+            "Gas price outside planning ceiling"
+        );
+
+        require(
+            estimate > 0n && estimate <= gasLimit,
+            "Gas estimate exceeds plan"
+        );
+
+        const runtime = await rpc("eth_call", [
+            {...tx, gas: PLAN.gasLimit},
+            block
+        ]);
+
+        require(
+            equalHex(runtime, PLAN.runtime),
+            "Controller simulation differs from plan"
+        );
+
+        const maximumFee = price * gasLimit;
+
+        const balance = BigInt(
+            await rpc("eth_getBalance", [
+                PLAN.executor,
+                block
+            ])
+        );
+
+        require(
+            balance >= maximumFee,
+            "Insufficient EVM fee balance"
+        );
+
+        console.table({
+            network: CHAIN,
+            contract: "ProtectedAuthorizationController",
+            executor: PLAN.executor,
+            authority: PLAN.authority,
+            target: PLAN.target,
+            keyHash: PLAN.keyHash,
+            runtimeHash: PLAN.runtimeHash,
+            gasEstimate: estimate.toString(),
+            gasLimit: gasLimit.toString(),
+            maximumEvmFeeWei: maximumFee.toString()
+        });
+
+        require(
+            window.confirm(
+                "Deploy ProtectedAuthorizationController " +
+                "on Diana TESTNET?\n\n" +
+                "Authority: " + PLAN.authority + "\n" +
+                "Target: " + PLAN.target + "\n\n" +
+                "This does NOT transfer target ownership.\n" +
+                "Review the native window and fee in QoreX."
+            ),
+            "Deployment cancelled"
+        );
+
+        await assertIdentity();
+
+        const currentBlock = await rpc("eth_blockNumber");
+
+        await assertTarget(currentBlock);
+        await assertAuthority(currentBlock);
+
+        // Exactly one state-changing provider request.
+        submittedHash = await evm.request({
+            method: "eth_sendTransaction",
+            params: [{
+                ...tx,
+                gas: PLAN.gasLimit,
+                gasPrice: "0x" + price.toString(16)
+            }]
+        });
+
+        require(
+            typeof submittedHash === "string" &&
+            /^0x[0-9a-fA-F]{64}$/.test(submittedHash),
+            "Unexpected transaction hash"
+        );
+
+        console.log("Controller transaction:", submittedHash);
+        console.log("Do not resubmit this deployment.");
+
+        let receipt = null;
+
+        for (let i = 0; i < 30; i++) {
+            receipt = await rpc(
+                "eth_getTransactionReceipt",
+                [submittedHash]
+            );
+
+            if (receipt !== null) break;
+
+            await new Promise(
+                resolve => setTimeout(resolve, 2000)
+            );
+        }
+
+        require(receipt, "Receipt pending");
+
+        require(
+            receipt.status === "0x1" &&
+            equalHex(receipt.transactionHash, submittedHash) &&
+            equalHex(receipt.from, PLAN.executor) &&
+            receipt.to === null,
+            "Unexpected deployment receipt"
+        );
+
+        const controller = receipt.contractAddress;
+
+        require(
+            /^0x[0-9a-fA-F]{40}$/.test(controller),
+            "Invalid controller address"
+        );
+
+        const mined = await rpc(
+            "eth_getTransactionByHash",
+            [submittedHash]
+        );
+
+        require(
+            mined &&
+            equalHex(mined.hash, submittedHash) &&
+            equalHex(mined.input, PLAN.creation) &&
+            equalHex(mined.from, PLAN.executor) &&
+            mined.to === null &&
+            BigInt(mined.value) === 0n &&
+            BigInt(mined.gas) <= gasLimit,
+            "Mined transaction differs from reviewed plan"
+        );
+
+        require(
+            BigInt(receipt.effectiveGasPrice) <= price,
+            "Effective gas price exceeds requested price"
+        );
+
+        const height = receipt.blockNumber;
+
+        const actualRuntime = await rpc(
+            "eth_getCode",
+            [controller, height]
+        );
+
+        require(
+            equalHex(actualRuntime, PLAN.runtime),
+            "Deployed runtime mismatch"
+        );
+
+        console.log("[PASS] Exact deployed runtime");
+
+        const bootstrap = receipt.logs.filter(
+            log =>
+                equalHex(log.address, controller) &&
+                equalHex(log.topics[0], PLAN.bootstrapTopics[0])
+        );
+
+        require(
+            bootstrap.length === 1,
+            "Expected one bootstrap event"
+        );
+
+        const event = bootstrap[0];
+
+        require(
+            event.topics.length === PLAN.bootstrapTopics.length &&
+            event.topics.every(
+                (topic, index) =>
+                    equalHex(topic, PLAN.bootstrapTopics[index])
+            ) &&
+            equalHex(event.data, PLAN.bootstrapData),
+            "Bootstrap event mismatch"
+        );
+
+        console.log("[PASS] Exact ControllerBootstrapped event");
+
+        const checks = [];
+
+        for (const check of PLAN.checks) {
+            const actual = await rpc("eth_call", [{
+                to: controller,
+                data: check.data
+            }, height]);
+
+            require(
+                equalHex(actual, check.expected),
+                "Unexpected controller state: " + check.name
+            );
+
+            checks.push({
+                property: check.name,
+                expected: check.expected,
+                actual,
+                result: "PASS"
+            });
+        }
+
+        console.table(checks);
+
+        await assertTarget(height);
+        await assertAuthority(height);
+
+        const header = await rpc(
+            "eth_getBlockByNumber",
+            [height, false]
+        );
+
+        require(
+            equalHex(header.hash, receipt.blockHash),
+            "Receipt block hash mismatch"
+        );
+
+        const fee =
+            BigInt(receipt.gasUsed) *
+            BigInt(receipt.effectiveGasPrice);
+
+        const summary = {
+            result: "PASS",
+            network: CHAIN,
+            transactionHash: submittedHash,
+            controller,
+            target: PLAN.target,
+            authority: PLAN.authority,
+            blockNumber: BigInt(height).toString(),
+            blockHash: receipt.blockHash,
+            runtimeHash: PLAN.runtimeHash,
+            gasUsed: BigInt(receipt.gasUsed).toString(),
+            effectiveGasPriceWei:
+                BigInt(receipt.effectiveGasPrice).toString(),
+            feeWei: fee.toString(),
+            runtimeVerified: true,
+            bootstrapEventVerified: true,
+            stateChecksPassed: checks.length,
+            targetOwnershipMigrated: false,
+            checks
+        };
+
+        console.log("=== VERIFIED CONTROLLER DEPLOYMENT ===");
+        console.log(JSON.stringify(summary, null, 2));
+
+        if (typeof copy === "function") {
+            copy(JSON.stringify(summary, null, 2));
+        }
+
+    } catch (error) {
+        console.error("[STOP]", error.message);
+
+        if (submittedHash) {
+            console.error("Submitted transaction:", submittedHash);
+        }
+
+        console.log(
+            "Inspect wallet history and chain state before retrying."
+        );
+    }
+})();

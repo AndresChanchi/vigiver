@@ -1,6 +1,13 @@
 # Network Validation
 
-**Last validation:** 2026-11-27
+**Foundation validation:** 2026-11-27
+
+**Subsequent integration evidence:** 2026-11-29
+
+This document preserves the original foundation experiments.
+Later executor registration, automatic authorization windows
+and confirmed application deployments are documented in
+[Native Executor Validation](NATIVE_EXECUTOR_VALIDATION.md).
 
 ## Purpose
 
@@ -93,7 +100,7 @@ not be assumed to exist on Arbitrum.
 | ICS-23 membership and non-membership | Cryptographically verified |
 | Historical validator signatures | Cryptographically verified |
 | Independent consensus trust anchor | Not established |
-| Application contract deployment | Pending |
+| Application contract deployment | Target and controller verified; see subsequent integration evidence |
 | Application-level authorization | Pending |
 | Scoped EVM window execution | Pending |
 | Key rotation lifecycle | Pending |

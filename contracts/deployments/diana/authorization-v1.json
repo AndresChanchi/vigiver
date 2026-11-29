@@ -1,0 +1,55 @@
+{
+  "schema": "vigiver-deployment-manifest-v1",
+  "protocol": "vigiver-authorization-v1",
+  "network": {
+    "name": "QoreChain Diana",
+    "environment": "testnet",
+    "nativeChainId": "qorechain-diana",
+    "evmChainId": 9800
+  },
+  "source": {
+    "revision": "d2af9300deb70d1602e6ba81fcc852e0a8f6044a",
+    "solidity": "0.8.39",
+    "evmVersion": "prague",
+    "optimizerRuns": 200
+  },
+  "contracts": {
+    "controlledAdministrativeTarget": {
+      "address": "0x37cc067155d284bcd7f1829d5a021ba8ca2aa914",
+      "transactionHash": "0x97b4e9aafebd99651c11dede2ee70272a9f3655be245b059b1435e963f5d99bf",
+      "blockNumber": "10985328",
+      "blockHash": "0x61cc747974eda8716196006d3bbc4efcd1dcea020171e5b02b81c79a6c3af7cc",
+      "runtimeKeccak256": "0x5f5cd75efc0493156df1f4e58189f1471b877a78c64703d02173c2b869a9bd2b",
+      "initialState": {
+        "owner": "0x09e5bbaa835e19646957f4d08abe73ea7f5ba26a",
+        "parameter": "10"
+      }
+    },
+    "protectedAuthorizationController": {
+      "address": "0x6ea3e831c40f941691765e9e34c6e80f0bc948e3",
+      "transactionHash": "0x644990799ca5c13a3376eeaec2488af06f95f8b4ff11265ed012aba24035f561",
+      "blockNumber": "10985886",
+      "blockHash": "0x1eb51a7fa78e2282785f7f9d4b5f09907038091490052c64c1912367c17fe5b3",
+      "runtimeKeccak256": "0x11c345715c89b1309ce9630f87d0356eca59ed5ea988b98cbc3cfefa5109fe52",
+      "configuration": {
+        "authority": "0x85e809834337ef3557015b120ed11ea17692d509",
+        "target": "0x37cc067155d284bcd7f1829d5a021ba8ca2aa914",
+        "targetCodeHash": "0x5f5cd75efc0493156df1f4e58189f1471b877a78c64703d02173c2b869a9bd2b"
+      },
+      "initialState": {
+        "admittedKeySha256": "0xdfecffdb0c513bd78aff15cf20ac954b23216b4001be38aaa634f1b7f0127b0b",
+        "policyEpoch": "1",
+        "nextNonce": "0",
+        "revoked": false,
+        "controlState": "0x6c16f64977f6acf11c14e75cffa202cb2f05a045ef4b4f264195353693c30528"
+      }
+    }
+  },
+  "validation": {
+    "runtimeVerified": true,
+    "initialControllerStateChecks": 9,
+    "bootstrapEventVerified": true,
+    "ownershipMigratedAtValidation": false,
+    "protectedExecutionVerifiedAtValidation": false
+  }
+}

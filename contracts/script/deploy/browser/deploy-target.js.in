@@ -1,0 +1,299 @@
+
+(async () => {
+    "use strict";
+
+    const PLAN = __PLAN__;
+
+    const evm = window.qorex?.evm;
+    const native = window.qorex?.native;
+
+    function require(condition, message) {
+        if (!condition) {
+            throw new Error(message);
+        }
+    }
+
+    require(evm && native, "QoreX unavailable");
+
+    async function rpc(method, params = []) {
+        if ([
+            "eth_chainId",
+            "eth_accounts",
+            "eth_sendTransaction"
+        ].includes(method)) {
+            return evm.request({ method, params });
+        }
+
+        const response = await fetch(
+            "https://evm-testnet.qore.host",
+            {
+                method: "POST",
+                credentials: "omit",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    jsonrpc: "2.0",
+                    id: 1,
+                    method,
+                    params
+                }),
+                signal: AbortSignal.timeout(30000)
+            }
+        );
+
+        require(response.ok, `HTTP ${response.status}`);
+
+        const body = await response.json();
+
+        require(
+            body.jsonrpc === "2.0" && body.id === 1,
+            "Invalid RPC response"
+        );
+
+        if (body.error) {
+            throw new Error(JSON.stringify(body.error));
+        }
+
+        require(
+            Object.hasOwn(body, "result"),
+            "Missing RPC result"
+        );
+
+        return body.result;
+    }
+
+    async function assertIdentity() {
+        require(
+            await rpc("eth_chainId") === PLAN.chainId,
+            "Unexpected network"
+        );
+
+        const key = await native.getKey(
+            PLAN.nativeChainId
+        );
+
+        require(
+            key.algo === "ethsecp256k1" &&
+            key.bech32Address === PLAN.nativeAddress,
+            "Unexpected native account"
+        );
+
+        const accounts = await rpc("eth_accounts");
+
+        require(
+            accounts.length === 1 &&
+            accounts[0].toLowerCase() === PLAN.executor,
+            "Unexpected EVM account"
+        );
+    }
+
+    await assertIdentity();
+
+    const tx = {
+        from: PLAN.executor,
+        data: PLAN.creation,
+        value: "0x0"
+    };
+
+    const gasPrice = BigInt(await rpc("eth_gasPrice"));
+
+    require(
+        gasPrice > 0n &&
+        gasPrice <= BigInt(PLAN.maxGasPrice),
+        "Gas price outside approved planning ceiling"
+    );
+
+    const estimate = BigInt(
+        await rpc("eth_estimateGas", [tx])
+    );
+
+    require(
+        estimate > 0n &&
+        estimate <= BigInt(PLAN.gasLimit),
+        "Deployment exceeds gas budget"
+    );
+
+    const simulatedRuntime = await rpc(
+        "eth_call",
+        [
+            {
+                ...tx,
+                gas: PLAN.gasLimit
+            },
+            "latest"
+        ]
+    );
+
+    require(
+        simulatedRuntime.toLowerCase() ===
+            PLAN.runtime.toLowerCase(),
+        "Simulated runtime mismatch"
+    );
+
+    const maximumFee =
+        BigInt(PLAN.gasLimit) * gasPrice;
+
+    const balance = BigInt(
+        await rpc(
+            "eth_getBalance",
+            [PLAN.executor, "latest"]
+        )
+    );
+
+    require(
+        balance >= maximumFee,
+        "Insufficient executor balance"
+    );
+
+    console.table({
+        network: PLAN.nativeChainId,
+        executor: PLAN.executor,
+        initialParameter: PLAN.initialParameter,
+        contract: "ControlledAdministrativeTarget",
+        estimatedGas: estimate.toString(),
+        requestedGas: BigInt(PLAN.gasLimit).toString(),
+        gasPriceWei: gasPrice.toString(),
+        maximumFeeWei: maximumFee.toString(),
+        expectedRuntimeHash: PLAN.runtimeHash,
+        nativeValue: "0"
+    });
+
+    require(
+        window.confirm(
+            "Deploy ControlledAdministrativeTarget on Diana TESTNET?\n" +
+            "Initial owner: " + PLAN.executor + "\n" +
+            "Initial parameter: 10\n" +
+            "Native value: 0 QOR\n" +
+            "Review gas and window in QoreX before approving."
+        ),
+        "Deployment cancelled locally"
+    );
+
+    await assertIdentity();
+
+    const hash = await rpc(
+        "eth_sendTransaction",
+        [{
+            ...tx,
+            gas: PLAN.gasLimit,
+            gasPrice: "0x" + gasPrice.toString(16)
+        }]
+    );
+
+    require(
+        typeof hash === "string" &&
+        /^0x[0-9a-fA-F]{64}$/.test(hash),
+        "Unexpected transaction identifier"
+    );
+
+    console.log("Deployment transaction hash:", hash);
+
+    console.log("Verifying deployment receipt...");
+
+    let receipt = null;
+
+    for (let i = 0; i < 30; i++) {
+        receipt = await rpc(
+            "eth_getTransactionReceipt",
+            [hash]
+        );
+
+        if (receipt !== null) break;
+
+        await new Promise(resolve => setTimeout(resolve, 2000));
+    }
+
+    require(receipt, "Receipt pending. Preserve transaction hash.");
+
+    console.log("Receipt:", receipt);
+
+    require(receipt.status === "0x1", "Deployment reverted");
+
+    require(
+        receipt.transactionHash.toLowerCase() === hash.toLowerCase() &&
+        receipt.from.toLowerCase() === PLAN.executor &&
+        receipt.to === null,
+        "Unexpected deployment receipt"
+    );
+
+    const target = receipt.contractAddress;
+
+    require(
+        /^0x[0-9a-fA-F]{40}$/.test(target),
+        "Invalid contract address"
+    );
+
+    const block = receipt.blockNumber;
+
+    const runtime = await rpc("eth_getCode", [target, block]);
+
+    require(
+        runtime.toLowerCase() === PLAN.runtime.toLowerCase(),
+        "Runtime mismatch"
+    );
+
+    const owner = await rpc("eth_call", [
+        {to: target, data: "0x8da5cb5b"},
+        block
+    ]);
+
+    require(
+        owner.toLowerCase() ===
+            "0x" + PLAN.executor.slice(2).padStart(64, "0"),
+        "Unexpected owner"
+    );
+
+    const parameter = await rpc("eth_call", [
+        {to: target, data: "0xad4d4e29"},
+        block
+    ]);
+
+    require(
+        BigInt(parameter) === 10n,
+        "Unexpected initial parameter"
+    );
+
+    const header = await rpc(
+        "eth_getBlockByNumber",
+        [block, false]
+    );
+
+    require(
+        header.hash === receipt.blockHash,
+        "Block hash mismatch"
+    );
+
+    const summary = {
+        result: "PASS",
+        network: PLAN.nativeChainId,
+        transactionHash: hash,
+        contractAddress: target,
+        blockNumber: BigInt(block).toString(),
+        blockHash: receipt.blockHash,
+        owner: PLAN.executor,
+        parameter: "10",
+        runtimeVerified: true,
+        runtimeHash: PLAN.runtimeHash,
+        gasUsed: BigInt(receipt.gasUsed).toString(),
+        feeWei: (
+            BigInt(receipt.gasUsed) *
+            BigInt(receipt.effectiveGasPrice)
+        ).toString()
+    };
+
+    console.log("=== VERIFIED DEPLOYMENT ===");
+    console.log(JSON.stringify(summary, null, 2));
+
+    if (typeof copy === "function") {
+        copy(JSON.stringify(summary, null, 2));
+    }
+
+    console.log("Do not submit this deployment again.");
+
+})().catch(error => {
+    console.error("[STOP]", error.code, error.message);
+    console.log(
+        "Check QoreX history and chain state before retrying."
+    );
+});

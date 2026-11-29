@@ -51,16 +51,20 @@ the first product milestone.
 
 ## Phase 2 — Protected authorization
 
-- [ ] Define canonical authorization messages.
-- [ ] Implement registered-key validation.
-- [ ] Implement operation-specific authorization.
-- [ ] Bind the authority, executor, controller and target.
-- [ ] Enforce nonces, expiry and policy epochs.
-- [ ] Enforce security-relevant state preconditions.
+- [x] Define canonical authorization messages.
+- [x] Implement registered-key validation.
+- [x] Implement operation-specific authorization.
+- [x] Bind the authority, executor, controller and target.
+- [x] Enforce nonces, expiry and policy epochs.
+- [x] Enforce security-relevant state preconditions.
 - [ ] Implement cancellation and authority lifecycle rules.
-- [ ] Test malformed signatures and infrastructure responses.
-- [ ] Test replay, unauthorized execution and compromised executors.
+- [x] Test malformed signatures and infrastructure responses.
+- [x] Test replay, unauthorized execution and compromised executors.
 - [ ] Validate the required native EVM authorization windows.
+- [x] Deploy and verify the administrative target on Diana.
+- [x] Deploy and verify the protected controller on Diana.
+- [x] Observe automatic single-transaction deployment windows.
+- [ ] Migrate target ownership to the verified controller.
 - [ ] Execute a protected administrative operation on Diana.
 
 **Completion:** A real testnet operation succeeds only when the
