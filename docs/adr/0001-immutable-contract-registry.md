@@ -149,3 +149,7 @@ The precise registry authority, cryptographic bootstrap, authority rotation, eme
 The design must not introduce an administrative bypass that undermines the cryptographic protections it is intended to preserve.
 
 This ADR establishes the architectural direction, not a claim that all contract migrations are automatically safe or possible.
+
+## Validated prototype exception
+
+Authorization v1 was deployed before registry implementation to establish the native cryptographic and administrative execution boundary. This does not introduce proxy upgrades or change the immutable-release direction. The current controller cannot transfer target ownership onward. Future agility demonstrations require successor-compatible deployments and explicit migration design. Registration of the prototype must not imply it has a kernel reference.

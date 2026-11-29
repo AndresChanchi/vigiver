@@ -35,6 +35,10 @@ Please avoid committing private keys, credentials, personal information, or sens
 
 Security-sensitive findings should be communicated responsibly.
 
+## Reproduce the current implementation
+
+Start with [Current State](docs/CURRENT_STATE.md), [Contract Development](contracts/README.md) and [AGENTS.md](AGENTS.md). Run `make -C contracts context` for the saved evidence and context, or `make -C contracts context-live` for historical RPC checks. Neither requests wallet access or broadcasts. Browser migration and execution commands are deployment-specific testnet procedures, not prerequisites for contribution.
+
 ## Keep exploring
 
 This project is experimental. Its ideas and implementation will evolve.

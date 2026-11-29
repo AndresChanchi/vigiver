@@ -76,17 +76,12 @@ The first end-to-end workflow focuses on protecting a smart
 contract's administrative authority against conventional-key
 compromise.
 
-```mermaid
-flowchart TD
-    A[User objective] --> B[Agent investigation]
-    B --> C[Evidence-backed diagnosis]
-    C --> D{Mitigation available?}
-    D -->|No| E[Explain limitations]
-    D -->|Yes| F[Prepare and validate proposal]
-    F --> G[Verify agent attribution]
-    G --> H[Request user authorization]
-    H --> I[Execute protected operation]
-    I --> J[Verify security postconditions]
+```text
+User objective -> Agent investigation -> Evidence-backed diagnosis
+   -> Mitigation available?
+      No  -> Explain limitations
+      Yes -> Typed proposal -> Agent attribution -> User authorization
+          -> Protected execution -> Verify security postconditions
 ```
 
 The agent investigates administrative permissions and determines
@@ -119,7 +114,7 @@ Vigiver treats **cryptographic agility** as a fundamental design requirement.
 
 The objective is not merely to adopt a newer algorithm. It is to build infrastructure capable of adapting when its existing security assumptions change.
 
-Vigiver applies this philosophy to its own architecture through independently deployed immutable contracts and a transparent on-chain version registry.
+Vigiver applies this philosophy through independently deployed immutable contracts. A transparent on-chain version registry remains the intended, not yet implemented, release-management architecture.
 
 Every registered release can be inspected. New releases can introduce stronger security mechanisms without silently replacing the code of previous deployments.
 
@@ -205,37 +200,48 @@ Security is not the absence of change. It is the ability to respond safely when 
 
 ## Project status
 
-Vigiver is currently in early development.
+Vigiver has completed its first real post-quantum protected administrative operation on QoreChain Diana testnet.
 
-The initial scope is restricted to test networks.
+The reference contract was migrated from its previous administrator to an independently deployed controller. A real QoreX ML-DSA-87 authorization subsequently changed the parameter from 10 to 11. The transaction succeeded, all three transition events matched, the nonce advanced from 0 to 1, and an exact replay through `eth_call` returned `InvalidNonce()`.
 
-The project has established a reproducible local contract
-development environment and implemented an ML-DSA-87
-verification adapter.
+This establishes the reference protected execution component, not the complete autonomous agent or general contract recovery.
 
-Experiments on QoreChain Diana have validated native verification,
-registered-key status, QoreX hybrid message signing, historical
-state proofs and selected consensus signatures.
+| Capability | Status |
+|---|---|
+| Native PQC verification and registered-key checks | Verified on Diana |
+| Canonical authorization | Implemented and live-tested |
+| Ownership migration and protected execution | Confirmed on Diana |
+| Automatic native transaction admission | Reconciled for the reference workflow |
+| Local regression gate | 198 Solidity and 20 TypeScript tests passed |
+| Developer wallet tooling | QoreX-specific browser workflows |
+| Portable investigation, agent, Concordium attribution, product UI | Planned |
+| Immutable on-chain release registry | Specified, not implemented |
+| Successor migration and recovery | Not implemented |
 
-These results support the authorization architecture, but do not
-establish that the complete application is already implemented.
+### Verify the milestone
 
-The authorization controller, contract registry, integrated
-agent, Concordium attribution and end-to-end mitigation workflow
-remain under development.
+From the repository root:
+
+```bash
+make -C contracts context
+make -C contracts context-live
+```
+
+The first command verifies saved evidence and reports the repository context. The second additionally reproduces historical RPC observations. Neither requests wallet access or sends transactions.
 
 ### Technical documentation
 
-- [System Architecture](docs/ARCHITECTURE.md)
+- [Current State](docs/CURRENT_STATE.md)
 - [Roadmap](docs/ROADMAP.md)
+- [System Architecture](docs/ARCHITECTURE.md)
 - [Contract Development](contracts/README.md)
 - [Authorization Specification](contracts/specifications/AUTHORIZATION.md)
+- [Protected Execution Evidence](contracts/evidence/PROTECTED_EXECUTION_VALIDATION.md)
 - [Contract Registry Specification](contracts/specifications/REGISTRY.md)
 - [Network Validation](contracts/evidence/NETWORK_VALIDATION.md)
+- [Contributor and Agent Instructions](AGENTS.md)
 
-The project does not claim to guarantee the security or recoverability of arbitrary smart contracts.
-
-Production readiness will require further implementation, testing, independent security review, and operational validation.
+Experimental testnet software only. A successful reference operation does not establish security or recoverability of arbitrary contracts or production assets.
 
 ## License
 

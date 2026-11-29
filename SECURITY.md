@@ -12,6 +12,12 @@ Experimental contracts, signing mechanisms, and recovery workflows should not be
 
 A successful test or automated security assessment does not establish that a system is free of vulnerabilities.
 
+## Authorization v1 limitations
+
+The verified testnet controller protects one directly deployed reference target and explicitly supported operations. Ownership migration is immediate; the deployed controller cannot transfer ownership onward or recover lost authority. Permanent revocation cannot be undone. Native key synchronization is disabled.
+
+Replay and classical-only rejection were demonstrated with eth_call, not mined reverts. Native failure fees and budget settlement remain unverified. Public RPC observations do not establish independently anchored post-quantum consensus. Never publish private keys, recovery material, personal notes or still-executable authorization signatures.
+
 ## Reporting vulnerabilities
 
 If you discover a vulnerability that could affect users, assets, authorization mechanisms, or contract integrity, please avoid publishing exploitable details before they can be reviewed.

@@ -8,6 +8,12 @@ Its architecture separates investigation, reasoning, authorization, and executio
 
 Artificial intelligence supports decision-making. Deterministic mechanisms and smart contracts enforce security-critical decisions.
 
+## Implementation status
+
+The diagrams below describe the target architecture, not a deployed complete application. The current vertical slice implements the TypeScript authorization domain, native PQC verification and registered-key adapters, immutable controller, reference target, developer QoreX workflows and historical verification tools. The portable investigation engine, agent, Concordium attribution, product frontend and registry remain future components.
+
+See [Current State](CURRENT_STATE.md).
+
 ## System context — C4 Level 1
 
 The following diagram describes the system and its external relationships.
@@ -424,6 +430,19 @@ transaction sender's required native authorization window.
 A native authorization window does not replace application
 constraints over operation arguments, target state or side effects.
 
+### Observed authorization boundary
+
+```text
+Coin-118 authority -> Canonical message -> ML-DSA-87 signature
+Coin-60 executor   -> Native window -> EVM execute(envelope, signature)
+Controller         -> Policy and signature checks -> Reference target
+Committed state    -> Receipt, event and state verification
+```
+
+The authority and executor are separately registered accounts. The controller resolves the registered authority key itself. Native admission constrains the outer transaction; the controller constrains application operation fields and postconditions. The local Python verifier complements the browser's EVM access without requiring a project-operated backend. Native REST and CometBFT browser CORS limitations still apply.
+
+See [Protected Execution Validation](../contracts/evidence/PROTECTED_EXECUTION_VALIDATION.md).
+
 ## Monitoring
 
 Monitoring performed by a browser or local process remains available only while that process can execute.
@@ -434,7 +453,7 @@ The system must not claim to monitor blockchain activity when its execution envi
 
 ## Contract evolution
 
-The system uses an immutable contract registry as a stable release directory.
+The target architecture uses an immutable contract registry as a stable release directory. Authorization v1 was deployed before the registry; its immutable code cannot acquire a registry reference retroactively.
 
 New contract versions can introduce security improvements without replacing the executable code of previous deployments.
 
