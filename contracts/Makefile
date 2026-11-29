@@ -191,3 +191,21 @@ verify-diana-window: ## Verify native admission using TX=<EVM hash>
 	python3 script/verification/verify-diana-automatic-window.py \
 	    "$(TX)" \
 	    qor1p8jmh25rtcvkg62h7ngg40nnafl4hgn2wjx89k
+
+# =============================================================================
+# Historical evidence and project continuity
+# =============================================================================
+
+.PHONY: evidence-check evidence-live context context-live
+
+evidence-check: ## Validate persisted Authorization v1 evidence
+	python3 script/verification/report-authorization-v1.py
+
+evidence-live: ## Reproduce historical Diana authorization evidence
+	python3 script/verification/report-authorization-v1.py --live
+
+context: ## Report repository state, evidence and development roadmap
+	python3 script/verification/report-authorization-v1.py --context
+
+context-live: ## Report context and query historical RPC state
+	python3 script/verification/report-authorization-v1.py --context --live

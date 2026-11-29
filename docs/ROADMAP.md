@@ -57,23 +57,37 @@ the first product milestone.
 - [x] Bind the authority, executor, controller and target.
 - [x] Enforce nonces, expiry and policy epochs.
 - [x] Enforce security-relevant state preconditions.
-- [ ] Implement cancellation and authority lifecycle rules.
+- [x] Implement and locally test policy invalidation and permanent revocation.
+- [x] Simulate real signed INVALIDATE on Diana.
+- [ ] Validate committed lifecycle transitions on disposable deployments.
+- [ ] Specify safe successor migration and authority recovery.
+- [ ] Establish native rotation guarantees before enabling SYNC_KEY.
 - [x] Test malformed signatures and infrastructure responses.
 - [x] Test replay, unauthorized execution and compromised executors.
-- [ ] Validate the required native EVM authorization windows.
+- [x] Validate automatic native admission for the reference workflow.
+- [ ] Validate the full native window restriction and failure lifecycle.
 - [x] Deploy and verify the administrative target on Diana.
 - [x] Deploy and verify the protected controller on Diana.
 - [x] Observe automatic single-transaction deployment windows.
-- [ ] Migrate target ownership to the verified controller.
-- [ ] Execute a protected administrative operation on Diana.
+- [x] Migrate target ownership to the verified controller.
+- [x] Execute a protected administrative operation on Diana.
+- [x] Verify exact transition events, parameter and nonce.
+- [x] Reject exact authorization replay through live eth_call.
+- [x] Reconcile successful execution with native admission.
+- [x] Preserve the protected execution evidence and browser source.
+- [ ] Reconcile a mined EVM revert with native admission and monetary fees.
 
 **Completion:** A real testnet operation succeeds only when the
 implemented application and native authorization requirements
 are satisfied.
 
+### Phase 2 checkpoint — 2026-11-29
+
+The central positive execution criterion is satisfied for the reference SET_PARAMETER operation. The negative cases were historical or live eth_call simulations, not mined reverts. Lifecycle, recovery and native failure accounting remain open. See [Current State](CURRENT_STATE.md).
+
 ## Phase 3 — Investigation and agent attribution
 
-This phase can progress alongside authorization development.
+This is the recommended next product-oriented vertical slice. Begin with a deterministic, portable read-only EVM investigation module: typed findings, evidence commitments, exact supported mitigation rules, and explicit unsupported outcomes. Test known targets and controlled fixtures before external Arbitrum Sepolia investigation. Select agent frameworks only when the deterministic tool boundary is defined.
 
 ### Investigation
 
@@ -133,6 +147,8 @@ simulation.
 An investigation without a feasible intervention must terminate
 with an explicit explanation.
 
+The manual developer workflow already establishes the authorization portions of this phase. Keep the integrated product checklist open until investigation, attribution, proposal review and execution are connected.
+
 ## Phase 5 — Security and release validation
 
 - [ ] Complete adversarial unit and fuzz testing.
@@ -163,6 +179,20 @@ by the initial workflow.
 
 The complete release-management system is not a prerequisite for
 demonstrating one protected intervention.
+
+## Recommended development continuation order
+
+1. Preserve and recheck the Authorization v1 checkpoint.
+2. Define deterministic EVM investigation and evidence types through TDD.
+3. Inspect code, permissions and supported authority-transfer paths; reject unsupported targets.
+4. Demonstrate read-only investigation on Arbitrum Sepolia.
+5. Establish Concordium agent identity and proposal attribution; do not imply native cross-chain verification without evidence.
+6. Connect bounded agent reasoning to deterministic tools and policy validation.
+7. Integrate accessible proposal review, wallet authorization and outcome verification in the client.
+8. Demonstrate the complete testnet resilience workflow.
+9. Introduce the immutable registry and successor-compatible releases under their separately specified security requirements.
+
+A minimal registry may move earlier if an explicit product or security requirement justifies it. Native failure accounting, disposable lifecycle tests and security regressions can proceed independently. Do not mark a phase complete on the basis of interfaces, simulations or generated explanations alone.
 
 ## Future capabilities
 

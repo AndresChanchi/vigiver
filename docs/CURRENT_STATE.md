@@ -1,0 +1,82 @@
+# Current State — Authorization v1 checkpoint
+
+**Observed:** 2026-11-29. **Integration baseline:** `29b4690d897068fcb44ebd1f5c01077e484a5e89`.
+
+This is a historical checkpoint, not a claim about the latest blockchain state. Git HEAD and live observations are reported by the context commands.
+
+## Product objective
+
+Vigiver is an open-source blockchain security and resilience agent intended to connect investigation, evidence-backed mitigation, explicit authorization and verified outcomes. The long-term objective is cryptographic agility and accessible security, not dependence on a single algorithm or wallet.
+
+## Verified reference milestone
+
+| Property | Value |
+|---|---|
+| Transaction | `0x59f96f636c6f694d2634e28e4d8d1b91c3b2f1ae124856691ea9f5859c7f35ec` |
+| Block | `10990470` |
+| Block hash | `0xc96c3b1bc46f76b074493317849aa862c95b5073965470731f32e1ede1f5130b` |
+| Authorization ID | `0xc270e1e7fa4951490788aa9b8c642e31c350538031a8d7a60556fd31624d6db7` |
+| Controller | `0x6ea3e831c40f941691765e9e34c6e80f0bc948e3` |
+| Target | `0x37cc067155d284bcd7f1829d5a021ba8ca2aa914` |
+| Authority | `0x85e809834337ef3557015b120ed11ea17692d509` |
+| Executor | `0x09e5bbaa835e19646957f4d08abe73ea7f5ba26a` |
+| Admitted key SHA-256 | `0xdfecffdb0c513bd78aff15cf20ac954b23216b4001be38aaa634f1b7f0127b0b` |
+| Target state | `0x3c1e60bb559d93146cc8feef75cac4b3ceb13600c6a7465215ff142bf7b6eaf4` |
+| Control state | `0x85e5fd52196c516bb90444a7137c3c306bef1bde7169f84807dcaedc5c202e22` |
+| Gas estimate | `440665` |
+| Gas limit | `560000` |
+| Gas used | `418575` |
+| Gas price (wei) | `112500000000` |
+| Fee (wei) | `47089687500000000` |
+| Fee (QOR) | `0.0470896875` |
+
+Network: Diana testnet (9800). Parameter 11, nonce 1, epoch 1, revoked false, owner controller. Native admission reconciled. See [Protected Execution Validation](../contracts/evidence/PROTECTED_EXECUTION_VALIDATION.md) for the evidence and assumptions.
+
+## Implemented source map
+
+| Responsibility | Path |
+|---|---|
+| Canonical authorization | core/authorization/authorization-v1.ts |
+| Solidity framing | contracts/src/authorization/AuthorizationMessage.sol |
+| Native verification | contracts/src/cryptography/qorechain/QorePqcVerifier.sol |
+| Registered-key policy | contracts/src/cryptography/qorechain/QorePqcKeyRegistry.sol |
+| Protected controller | contracts/src/authorization/ProtectedAuthorizationController.sol |
+| Reference target | contracts/src/authorization/ControlledAdministrativeTarget.sol |
+| Developer browser tools | contracts/script/verification/browser/ |
+| Native admission verifier | contracts/script/verification/verify-diana-automatic-window.py |
+| Historical context verifier | contracts/script/verification/report-authorization-v1.py |
+| Deployment-time manifest | contracts/deployments/diana/authorization-v1.json |
+| Persistent evidence | contracts/evidence/diana/authorization-v1/ |
+
+The manifest describes initial state, not post-execution or latest state. The product agent, frontend, portable investigation engine, Concordium integration and registry are not delivered by this checkpoint.
+
+## Environment and verification
+
+WSL2 Debian, Foundry 1.10.0, Foundryup 2.0.0, Solidity 0.8.39, Prague EVM, optimizer 200, Soldeer-managed forge-std 1.17.0, Bun, Python 3, Bash, cURL, jq; tested QoreX browser flow. Use pinned config and dependencies, not automatic upgrades. No signing backend. 198 Solidity tests across 14 suites and 20 TypeScript tests passed (reported deep regression gate).
+
+From repository root:
+
+```bash
+make -C contracts context
+make -C contracts context-live
+make -C contracts browser-check
+make -C contracts check
+make -C contracts deep
+bun test core/authorization/authorization-v1.test.ts
+```
+
+Historical verification does not sign or broadcast. Do not use migration or execution mode for replay of the finished milestone.
+
+## Security and evidence boundaries
+
+- SET_PARAMETER confirmed on-chain; INVALIDATE signed and simulated; REVOKE locally tested; SYNC_KEY disabled.
+- Controller has no onward ownership transfer or recovery; permanent revocation is irreversible.
+- Replay and classical-only rejection are eth_call observations, not mined reverts.
+- Full native restriction semantics, monetary opening fees, refund and failed-execution accounting remain open.
+- Local tests, saved evidence and historical RPC observations do not establish independently anchored consensus or formal proof.
+- No arbitrary target or mainnet readiness claim. Concordium identity is not execution authorization.
+- Initial expired readiness signature not retained in the supplied evidence directory; migration native summary was reported and can be queried again. Remaining original foundation research probes are not all preserved.
+
+## Recommended continuation
+
+Next: deterministic EVM investigation through TDD, with typed evidence and explicit supported/unsupported mitigation outcomes. Inspect actual permissions, then demonstrate read-only Arbitrum Sepolia investigation. Establish Concordium identity and proposal attribution; connect bounded agent tools; integrate accessible proposal review and wallet authorization. Registry remains accepted but not implemented; successor-safe release design is outstanding. See [Roadmap](ROADMAP.md). Do not begin a new phase until the developer chooses it.
