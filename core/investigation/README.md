@@ -1,7 +1,8 @@
 # EVM investigation — observation boundary v1
 
-Status: deterministic collector and bounded HTTP JSON-RPC read adapter.
-Public network integration remains a separate milestone.
+Status: deterministic collector, bounded HTTP JSON-RPC read adapter and
+Diana historical integration tooling. Live validation requires capture and
+reproduction of the historical evidence.
 
 ## Scope
 
@@ -116,12 +117,64 @@ This preserves the v1 evidence schema. It does not establish getter absence.
 
 The adapter uses standard Fetch, Web Streams and URL APIs, with injectable
 Fetch for deterministic tests. Tests also exercise a real loopback HTTP
-server; they require no public network or wallet. Browser CORS, real endpoint
-compatibility and historical chain observations remain separately validated
-in the next integration milestone.
+server; they require no public network or wallet. Browser CORS remains separate. Real endpoint compatibility and historical
+chain observations are evaluated through the Diana integration procedure
+below.
 
 References: [JSON-RPC 2.0](https://www.jsonrpc.org/specification) and
 [EIP-1474](https://eips.ethereum.org/EIPS/eip-1474).
+
+## Diana historical integration
+
+`integration/diana-authorization-v1.ts` composes the existing observation
+collector and an injected EVM runtime Keccak calculator. The companion Bun
+CLI connects to the fixed Diana public EVM endpoint using the bounded HTTP
+reader. It constructs a seven-observation plan from the reviewed deployment
+manifest, ownership migration summary and protected execution summary.
+
+| Historical stage | Target | Controller |
+|---|---|---|
+| Target deployment | Runtime and original owner | Not queried |
+| Controller deployment | Runtime and original owner | Runtime and owner probe |
+| Ownership migration | Runtime and controller owner | Runtime and owner probe |
+| Protected execution | Runtime and controller owner | Runtime and owner probe |
+
+Each observation is pinned to the recorded block height and hash. The final
+execution timestamp is also compared with the preserved checkpoint. Runtime
+bytes are hashed using Foundry `cast keccak` and compared with the deployment
+manifest; the collector's separate SHA-256 commitments are preserved. Target
+owner responses must match the recorded historical transition. The controller
+has no `owner()` function in the reviewed source, but a returned value or an
+unavailable call is preserved as an observation, not interpreted as authority.
+The integration does not independently re-prove parameter, nonce, signature,
+receipt or native admission; the existing authorization evidence verifier
+covers those distinct checks. Run that local verifier before capturing.
+
+From the repository root:
+
+    make -C contracts evidence-check
+    bun test core/investigation/integration/diana-authorization-v1.test.ts
+    bun core/investigation/integration/diana-authorization-v1.cli.ts --capture
+    bun core/investigation/integration/diana-authorization-v1.cli.ts --verify
+
+Capture writes `evidence/diana/authorization-v1-observations.json` below
+`core/investigation/` only after all seven checks succeed. The file is created
+exclusively, never overwritten. Verify repeats the historical queries and
+compares the complete serialized bundle byte-for-byte. Provider-dependent
+probe outcomes can vary (including unavailable calls); a mismatch stops
+verification and preserves the original. Do not erase the record or relax
+expected state to make a new query pass. Historical RPC access and retained
+state are prerequisites. Neither command selects a wallet, signs, broadcasts,
+or queries the latest state. The endpoint is trusted configuration, not
+agent input. Foundry is a developer-tool dependency of the CLI only, not of
+the portable domain collector. Fixture tests use an injected hash oracle;
+the live CLI supplies the actual EVM Keccak implementation.
+
+This is RPC observation and checkpoint consistency, not independently
+anchored consensus, source-code attestation or generic administrative
+permission assessment. Public network integration is established only when
+capture and reproduction succeed in the intended environment. Browser CORS
+remains separately evaluated; the Bun CLI does not establish browser access.
 
 ## Test and next step
 
@@ -129,12 +182,14 @@ From the repository root:
 
     bun test core/investigation/evm/contract-observation.test.ts
     bun test core/investigation/evm/http-evm-reader.test.ts
+    bun test core/investigation/integration/diana-authorization-v1.test.ts
     bun test core/
 
 The suite checks request validation, exact read sequence, block consistency,
 owner response classes, deterministic serialization and evidence binding,
-without network access. The next milestone establishes historical observations through the
-HTTP adapter on Diana, followed by Arbitrum Sepolia. No wallet, agent, frontend or Solidity change is required here.
+without network access. After historical Diana capture and reproduction, the next milestone
+defines deterministic permission assessment before external Arbitrum Sepolia
+investigation. No wallet, agent, frontend or Solidity change is required here.
 
 References: [EIP-1474](https://eips.ethereum.org/EIPS/eip-1474) and
 [EIP-1898](https://eips.ethereum.org/EIPS/eip-1898).
