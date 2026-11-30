@@ -104,7 +104,71 @@ precedence over speculative gas optimizations.
 
 ## QCAI Stage 2
 
-Status: Pending.
+Status: Completed within the documented assessment scope.
+
+| Property | Value |
+| --- | --- |
+| Date | 2026-11-30 |
+| Component | AuthorizationMessage.sol |
+| Blockchain setting | Ethereum |
+| Security score | 95/100 |
+| Overall risk | LOW |
+| Quantum readiness | Not scored |
+| Informational findings | 2 |
+| Critical, high, medium or low findings | 0 |
+
+### Evidence
+
+- [Preserved PDF report](audit/2026-11-30-qcai-stage-2.pdf)
+
+Preserved PDF SHA-256:
+
+    df5f99c35d49643f1e1e10e650825b5306548a0ba4084467bdf04cd7b1003ef8
+
+The developer resubmitted the same source file using the same
+blockchain setting. Production Solidity sources remain unchanged
+relative to the Stage 1 baseline revision.
+
+The second PDF does not expose an audit ID or source hash.
+Consequently, it does not independently authenticate the
+submitted source bytes.
+
+### Comparison
+
+| Finding | Stage 1 | Stage 2 | Engineering disposition |
+| --- | --- | --- | --- |
+| No Direct State Modifications | INFO | INFO | No source change required |
+| String Concatenation | INFO | INFO | Optimization deferred |
+
+Stage 2 reiterates the need for input validation in consuming
+contracts and suggests fixed-size representations to reduce gas.
+
+The controller already enforces application authorization.
+The canonical encoder operates on bounded typed fields.
+
+Replacing the canonical ASCII representation with bytes32
+would not preserve the existing signing protocol. Internal
+fixed-size buffer optimizations may be evaluated independently
+if measured performance requirements justify them.
+
+No new findings were reported.
+
+## Assessment conclusion
+
+Both QCAI stages reported 95/100, LOW overall risk and
+two informational findings.
+
+The engineering review did not identify a justified source
+change in response to these findings.
+
+The existing authorization protocol and its interoperability
+are preserved. Future gas optimizations require measurement
+and byte-for-byte compatibility tests.
+
+The two-stage assessment is recorded for the selected library.
+This is not an audit of the full contract system, and acceptance
+of the limited scope by the hackathon organizers remains
+unconfirmed.
 
 ## Limitations
 

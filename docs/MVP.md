@@ -46,7 +46,9 @@ QoreChain Build Before Q-Day closes 2026-12-02 23:59 UTC. The current
 Post-Quantum dApp track requires a scoped EVM window, pqcVerify, Foundry or
 Hardhat tests and a two-stage QCAI audit. The project has demonstrated PQ
 verification and a reference protected operation; full scoped-window
-requirements and the two-stage audit must still be checked. The AI Agents
+requirements remain subject to validation. Both QCAI stages have been
+completed for AuthorizationMessage.sol; see [Security Assessment](AUDIT.md).
+Acceptance of the limited assessment scope remains unconfirmed. The AI Agents
 track additionally requires agent-owned scoped windows, smart-account
 spending rules and authenticated messaging. The current advisory agent
 architecture is closer to Post-Quantum dApp. The developer must verify the

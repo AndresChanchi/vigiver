@@ -216,6 +216,7 @@ This establishes the reference protected execution component, not the complete a
 | Developer wallet tooling | QoreX-specific browser workflows |
 | Portable EVM investigation | Historical Diana evidence and three bounded Arbitrum Sepolia authority reviews reproduced during capture |
 | Review session and static client | Deterministic review preview; actual AI inference, Concordium attribution and integrated signing remain pending |
+| QCAI automated assessment | Two stages completed for the canonical encoding library; 95/100 in both reports |
 | Immutable on-chain release registry | Specified, not implemented |
 | Successor migration and recovery | Not implemented |
 
@@ -236,6 +237,7 @@ The first command verifies saved evidence and reports the repository context. Th
 - [Roadmap](docs/ROADMAP.md)
 - [MVP delivery and acceptance gates](docs/MVP.md)
 - [Read-only review preview](apps/web/README.md)
+- [Security Assessment and QCAI Reports](docs/AUDIT.md)
 - [Engineering Standards](docs/ENGINEERING_STANDARDS.md)
 - [System Architecture](docs/ARCHITECTURE.md)
 - [Contract Development](contracts/README.md)

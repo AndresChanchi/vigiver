@@ -126,3 +126,18 @@ reference planner is deterministic; it does not establish an AI integration.
 `apps/web/` builds a static, wallet-free review preview. Its actual browser
 behavior, fresh RPC CORS, attribution and integrated authorization remain
 separate acceptance gates. See [MVP delivery](MVP.md).
+
+## QCAI assessment checkpoint
+
+On 2026-11-30, both QCAI stages for AuthorizationMessage.sol
+reported a security score of 95/100, LOW overall risk and
+two informational findings.
+
+The findings were reviewed without introducing unjustified
+changes to the canonical authorization protocol.
+
+Both PDF reports and the engineering dispositions are preserved
+in [Security Assessment](AUDIT.md).
+
+The assessment does not cover the complete contract system.
+The historical Diana deployment predates the assessment.

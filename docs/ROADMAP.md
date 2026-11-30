@@ -174,6 +174,8 @@ The manual developer workflow already establishes the authorization portions of 
 - [ ] Exercise stateful authorization invariants.
 - [ ] Validate real network integration.
 - [ ] Perform security assessments, including QCAI where applicable.
+  - [x] Preserve both QCAI assessments and engineering dispositions for AuthorizationMessage.sol.
+  - [ ] Confirm submission acceptance and evaluate remaining assessment scope.
 - [ ] Resolve findings and add regression tests.
 - [ ] Publish reproducible deployment and verification evidence.
 
