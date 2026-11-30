@@ -5,9 +5,19 @@ export type EvmReadErrorKind =
     | "invalid-request" | "timeout" | "transport" | "http-status"
     | "response-too-large" | "invalid-json" | "invalid-envelope" | "rpc-error";
 
+export type RpcErrorCategory = "historical-state-unavailable-hint" | "rate-or-resource-limit" | "method-unavailable" | "invalid-parameters" | "call-execution-error" | "unclassified-rpc-error";
+function classifyRpcError(code:number,message:string):RpcErrorCategory {
+    const m=message.slice(0,4096).toLowerCase();
+    if(/missing trie node|historical.state|state.*(pruned|unavailable|not available)|archive|old state|state history|no state available/.test(m))return "historical-state-unavailable-hint";
+    if(code===-32005||/rate.limit|too many requests|quota/.test(m))return "rate-or-resource-limit";
+    if(code===-32601)return "method-unavailable";
+    if(code===-32602)return "invalid-parameters";
+    if(code===3||/execution reverted|invalid opcode|out of gas/.test(m))return "call-execution-error";
+    return "unclassified-rpc-error";
+}
 /** Diagnostics deliberately exclude endpoint URLs, provider messages and data. */
 export class EvmReadError extends Error {
-    constructor(readonly kind: EvmReadErrorKind, readonly status?: number) {
+    constructor(readonly kind: EvmReadErrorKind, readonly status?: number, readonly rpcCode?: number, readonly rpcCategory?: RpcErrorCategory) {
         super(`EVM read failed: ${kind}`);
         this.name = "EvmReadError";
     }
@@ -101,7 +111,7 @@ function resultOf(text: string): unknown {
         if (!record(error) || !Number.isSafeInteger(error.code) || typeof error.message !== "string") {
             throw new EvmReadError("invalid-envelope");
         }
-        throw new EvmReadError("rpc-error");
+        throw new EvmReadError("rpc-error", undefined, error.code as number, classifyRpcError(error.code as number,error.message));
     }
     // Representation/semantic checks belong to the observation collector.
     return envelope.result;
