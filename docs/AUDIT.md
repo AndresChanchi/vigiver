@@ -60,7 +60,47 @@ ETH-001 concerns access control in contracts consuming the library.
 ETH-002 concerns memory allocation and potential gas costs
 associated with string concatenation.
 
-Engineering disposition will be recorded before Stage 2.
+### Engineering response
+
+#### ETH-001 - No Direct State Modifications
+
+Disposition: No contract change required.
+
+AuthorizationMessage is intentionally a pure serialization library.
+Access control belongs to ProtectedAuthorizationController.
+
+Existing verification:
+
+- testRejectsWrongAuthority
+- testRejectsCopiedAuthorizationFromAnotherExecutor
+- testRejectsSuccessfulAuthorizationReplay
+- testRejectsReentrantNextNonceAuthorization
+
+#### ETH-002 - String Concatenation in Library Functions
+
+Disposition: No contract change required.
+
+All 15 authorization fields have bounded Solidity types.
+The existing maximum_encoding_boundary reference vector
+produces a 981-byte canonical message and a 1014-byte
+framed signing input.
+
+The domain and signing prefix are already constants.
+
+No unbounded user-controlled strings are accepted.
+Assembly-based optimizations are deferred until justified
+by measured performance requirements.
+
+Existing verification:
+
+- testMatchesIndependentReferenceVectors
+- testBindsEveryEnvelopeField
+- testFuzzBindsModifiedField
+- testFuzzPreservesExactSigningDomain
+
+Preserving exact cryptographic interoperability takes
+precedence over speculative gas optimizations.
+
 
 ## QCAI Stage 2
 
