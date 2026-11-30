@@ -221,6 +221,60 @@ The expected historical outcomes are two conditional transfer paths followed
 by two unsupported onward transfers. This is a reference-specific diagnosis,
 not a general contract analyzer or latest-state report.
 
+## External EVM investigation — Arbitrum Sepolia
+
+`evm/contract-batch.ts` composes the existing observation and mitigation
+boundaries for 1–8 distinct EVM addresses. The first observation resolves
+latest once unless an explicit height is supplied. Every subsequent read
+uses the same height; all observations must match chain, source label,
+block hash, number and timestamp. This detects inconsistent anchors, not
+provider dishonesty, finality or atomic execution. Saved batches reconstruct
+all evidence and findings rather than accepting supplied classifications.
+The portable module takes a configured read port and chain ID; it does not
+select an arbitrary RPC endpoint from user or agent input.
+
+`integration/arbitrum-sepolia.ts` defines a fixed demonstration catalogue:
+
+| Public testnet target | Address | Official documentation |
+|---|---|---|
+| USDC | `0x75faf114eafb1bdbe2f0316df893fd58ce46aa4d` | [Circle](https://developers.circle.com/stablecoins/usdc-contract-addresses) |
+| WETH | `0x980b62da83eff3d4576c647993b0c1d7faf17c73` | [Uniswap](https://developers.uniswap.org/docs/protocols/v3/deployments/v3-arbitrum-deployments) |
+| Uniswap V3 Factory | `0x248ab79bbb9bc29bb72f7cd42f17e054fc40188e` | [Uniswap](https://developers.uniswap.org/docs/protocols/v3/deployments/v3-arbitrum-deployments) |
+
+The [official Arbitrum chain information](https://docs.arbitrum.io/chain-info)
+identifies chain 421614 and `https://sepolia-rollup.arbitrum.io/rpc`.
+The names describe published deployment addresses, not authenticated runtime
+semantics. Each external finding remains unsupported for mitigation even
+if an owner word is returned. No proxy, role, minting, upgrade, custody,
+key algorithm or vulnerability classification is inferred. No cross-chain
+post-quantum enforcement is implied. The controlled Diana reference remains
+the only demonstrated protected execution path.
+
+From the repository root:
+
+    bun core/investigation/integration/arbitrum-sepolia.cli.ts --capture
+    bun core/investigation/integration/arbitrum-sepolia.cli.ts --verify
+    bun core/investigation/integration/arbitrum-sepolia.cli.ts --report
+    bun core/investigation/integration/arbitrum-sepolia.cli.ts --inspect ADDRESS
+
+Capture writes `core/investigation/evidence/arbitrum-sepolia/public-contracts-v1.json`
+exclusively after all three nonempty runtime observations pass the shared
+anchor checks. Verify re-queries the recorded height and compares complete
+serialized bytes; report reconstructs saved findings offline. Inspect accepts
+1–8 explicit addresses on the configured Arbitrum testnet and emits a batch
+to stdout; it does not alter saved evidence. None of the modes signs or
+broadcasts. Historical RPC access is required to reproduce, and a mismatch
+must preserve the original evidence. Browser access and CORS are not
+established by the CLI. Testnet USDC has no financial value.
+
+For existing contracts, the objective is to establish actual permissions
+and feasible migration paths; unsupported evidence is not proof of safety.
+For new contracts, the objective is to design supported, operation-specific
+post-quantum authority and future migration from the outset. The same
+read-only investigation boundary supports both workflows. The initial
+prototype does not provide a general permission analyzer, recovery or
+cross-chain protection.
+
 ## Test and next step
 
 From the repository root:
@@ -232,14 +286,17 @@ From the repository root:
     bun test core/investigation/assessment/administrative-authority.test.ts
     bun test core/investigation/assessment/mitigation.test.ts
     bun test core/investigation/integration/diana-assessment.test.ts
+    bun test core/investigation/evm/contract-batch.test.ts
+    bun test core/investigation/integration/arbitrum-sepolia.test.ts
     bun test core/
 
 The suite checks request validation, exact read sequence, block consistency,
 owner response classes, deterministic serialization and evidence binding,
 without network access. Historical Diana capture and reproduction passed for seven observations.
-The reference assessment is deliberately narrow. Next demonstrate external
-read-only Arbitrum Sepolia investigation without assuming its contracts
-support the Diana mitigation path. No wallet, agent, frontend or Solidity change is required here.
+The reference assessment is deliberately narrow. Three public Arbitrum Sepolia
+observations were captured and reproduced at the recorded height. General
+permission analysis remains open; next establish bounded agent tools and
+verifiable attribution. No wallet, frontend or Solidity change is required here.
 
 References: [EIP-1474](https://eips.ethereum.org/EIPS/eip-1474) and
 [EIP-1898](https://eips.ethereum.org/EIPS/eip-1898).

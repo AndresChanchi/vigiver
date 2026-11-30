@@ -54,6 +54,12 @@ The manifest describes initial state, not post-execution or latest state. The pr
 
 Historical Diana collection and exact reproduction passed for seven observations at four anchors in `core/investigation/evidence/diana/authorization-v1-observations.json`. The read-only portable collector and bounded HTTP reader are implemented. Observation integrity, reviewed reference-runtime authority rules and historical mitigation findings are implemented in `core/investigation/evm/`, `core/investigation/assessment/` and `core/investigation/integration/`. Use `bun test core/` and `bun core/investigation/integration/diana-assessment.cli.ts` for the current regression and offline diagnosis gates. Unknown targets remain unsupported for mitigation. This does not establish a current key, current authorization, general EVM permissions or an onward migration path.
 
+The portable batch investigation and Arbitrum Sepolia CLI additionally captured
+and reproduced three public testnet contracts (USDC, WETH and Uniswap V3 Factory)
+at one historical block. See `core/investigation/evidence/arbitrum-sepolia/public-contracts-v1.json`.
+All external mitigation findings remain unsupported; no signature or transaction
+was requested. The reported cumulative TypeScript regression gate is 100 tests.
+
 ## Environment and verification
 
 WSL2 Debian, Foundry 1.10.0, Foundryup 2.0.0, Solidity 0.8.39, Prague EVM, optimizer 200, Soldeer-managed forge-std 1.17.0, Bun, Python 3, Bash, cURL, jq; tested QoreX browser flow. Use pinned config and dependencies, not automatic upgrades. No signing backend. 198 Solidity tests across 14 suites and 20 TypeScript tests passed (reported deep regression gate).
@@ -83,4 +89,4 @@ Historical verification does not sign or broadcast. Do not use migration or exec
 
 ## Recommended continuation
 
-Next: demonstrate read-only Arbitrum Sepolia investigation; distinguish unknown contract semantics from supported mitigation. Extend deterministic permission rules only against reviewed implementations and sufficient evidence. Establish Concordium identity and proposal attribution; connect bounded agent tools; integrate accessible proposal review and wallet authorization. Registry remains accepted but not implemented; successor-safe release design is outstanding. See [Roadmap](ROADMAP.md). Do not begin a new phase until the developer chooses it.
+Next: extend deterministic permission rules only against reviewed implementations and sufficient evidence; establish bounded agent tools. External Arbitrum Sepolia read-only investigation is reproduced, not external execution. Establish Concordium identity and proposal attribution; connect bounded agent tools; integrate accessible proposal review and wallet authorization. Registry remains accepted but not implemented; successor-safe release design is outstanding. See [Roadmap](ROADMAP.md). Do not begin a new phase until the developer chooses it.

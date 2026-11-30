@@ -96,13 +96,13 @@ This is the recommended next product-oriented vertical slice. Begin with a deter
 - [ ] Identify supported authority-transfer mechanisms.
 - [x] Produce structured, reproducible findings for the reviewed Diana reference.
 - [x] Identify unavailable mitigation paths for the reference and explicitly reject unsupported targets.
-- [ ] Demonstrate external read-only investigation on Arbitrum Sepolia.
+- [x] Demonstrate external read-only investigation on Arbitrum Sepolia.
 
 The seven historical Diana observations have been reproduced. Exact-runtime
 reference assessment distinguishes conditional ownership transfer from v1's
-unsupported onward migration. General permission analysis and external
-Arbitrum integration remain open; a successful owner probe is not proof of
-administrative authority.
+unsupported onward migration. Three public Arbitrum Sepolia contracts were observed and reproduced at one
+recorded block. General permission analysis remains open; a successful owner
+probe is not proof of administrative authority.
 
 ### Agent
 
