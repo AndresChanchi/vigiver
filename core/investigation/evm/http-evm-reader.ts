@@ -21,7 +21,10 @@ export interface HttpEvmReaderOptions {
     readonly fetch?: FetchPort;
 }
 
-type ReadMethod = "eth_chainId" | "eth_getBlockByNumber" | "eth_getCode" | "eth_call";
+type ReadMethod = "eth_chainId" | "eth_getBlockByNumber" | "eth_getCode" | "eth_call" | "eth_getStorageAt";
+export interface EvmStorageReadPort extends EvmReadPort {
+    storage(address: string, slot: string, block: string): Promise<unknown>;
+}
 const MAX_GAS = 200000n;
 const MAX_CALL_BYTES = 4096;
 const MAX_BODY_BYTES = 2 * 1024 * 1024;
@@ -106,6 +109,12 @@ function resultOf(text: string): unknown {
 
 /** A narrow transport; endpoint selection belongs to trusted configuration. */
 export function createHttpEvmReader(url: string, options: HttpEvmReaderOptions = {}): EvmReadPort {
+    return buildReader(url, options, false);
+}
+export function createHttpEvmStorageReader(url: string, options: HttpEvmReaderOptions = {}): EvmStorageReadPort {
+    return buildReader(url, options, true) as EvmStorageReadPort;
+}
+function buildReader(url: string, options: HttpEvmReaderOptions, storage: boolean): EvmReadPort {
     const destination = endpoint(url, options.allowLocalHttp === true);
     const timeoutMs = integer(options.timeoutMs ?? 15000, 60000);
     const maxBytes = integer(options.maxResponseBytes ?? 512 * 1024, MAX_BODY_BYTES);
@@ -146,6 +155,9 @@ export function createHttpEvmReader(url: string, options: HttpEvmReaderOptions =
     }
 
     return Object.freeze<EvmReadPort>({
+        ...(storage ? { async storage(target: string, slot: string, block: string) {
+            return request("eth_getStorageAt", [address(target), quantity(slot), quantity(block)]);
+        } } : {}),
         async chainId() { return request("eth_chainId", []); },
         async block(reference) {
             return request("eth_getBlockByNumber", [reference === "latest" ? reference : quantity(reference), false]);
