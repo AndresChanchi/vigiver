@@ -14,6 +14,18 @@ The diagrams below describe the target architecture, not a deployed complete app
 
 See [Current State](CURRENT_STATE.md).
 
+## Engineering and operational quality
+
+The [Engineering Standards](ENGINEERING_STANDARDS.md) apply to the
+client, portable core, agent, adapters and smart contracts even without a
+project-operated backend. Design for unreliable distributed dependencies,
+bounded work, explicit failure and cancellation, local structured
+observability and privacy-preserving evidence. Distinguish historical
+replay from fresh snapshots. Keep operational metadata separate from
+canonical evidence and never treat network availability as a security
+finding. These requirements are design guidance; current implementation
+and outstanding gaps are recorded separately in [Current State](CURRENT_STATE.md).
+
 ## System context — C4 Level 1
 
 The following diagram describes the system and its external relationships.

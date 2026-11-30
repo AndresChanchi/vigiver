@@ -2,7 +2,7 @@
 
 ## Start here
 
-Read README.md, docs/CURRENT_STATE.md, docs/ROADMAP.md, docs/ARCHITECTURE.md, contracts/README.md, then the actual relevant specifications, implementation, tests and evidence. Do not infer capabilities from folder names or prior chat history. Keep intended architecture separate from verified implementation.
+Read README.md, docs/ENGINEERING_STANDARDS.md, docs/CURRENT_STATE.md, docs/ROADMAP.md, docs/ARCHITECTURE.md, contracts/README.md, then the actual relevant specifications, implementation, tests and evidence. Do not infer capabilities from folder names or prior chat history. Keep intended architecture separate from verified implementation.
 
 ## Resume in any new session
 
@@ -32,6 +32,27 @@ Use Git HEAD, actual source and evidence. Never repeat a completed transaction f
 ## Development conventions
 
 Specification-driven TDD; appropriate unit, fuzz, invariant, regression and live integration tests. Descriptive domain modules (Screaming Architecture), portable deterministic logic, minimal reviewed pinned dependencies, immutable releases rather than delegatecall upgrade patterns. Keep source and instructions persistent; temporary directories only for regenerable artifacts and short-lived queries. Focused Conventional Commits. Do not weaken tests or rewrite historical results to manufacture PASS. Use WSL2 Debian-compatible reproducible commands. Avoid tool upgrades without a specific reason.
+
+## Engineering quality and operational reliability
+
+[Engineering Standards](docs/ENGINEERING_STANDARDS.md) is normative for
+all new work, including browser-only and local execution. Apply
+specification-first reasoning (state, transitions, safety, liveness),
+security-oriented TDD, bounded external dependencies, typed failures,
+structured local observability, explicit retry and provider policies,
+privacy by default, and reproducible evidence. No project-operated backend
+or mandatory telemetry service is implied. Historical replay and fresh
+capture are different operations; never silently substitute one for the
+other. Distinguish observed state, reviewed semantics, effective authority,
+cryptographic exposure and feasible mitigation. No generic post-quantum
+or cross-chain guarantees from a successful RPC probe.
+
+Before implementation identify the product problem, trust boundaries,
+acceptance criteria, failure behavior and applicable verification gates.
+On handoff report exact Git HEAD, actual tests run, preserved evidence,
+known blockers and the next coherent change. Do not invent results or
+mark unverified work complete. Prefer independently testable commit
+batches and pause at genuine infrastructure or authorization boundaries.
 
 ## Wallet and security boundaries
 
