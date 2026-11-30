@@ -335,3 +335,20 @@ remains an inconclusive probe; inspect telemetry for its cause.
 
 Permission semantics, source/runtime matching and external PQC enforcement
 remain unverified. No action is authorized.
+
+## Bounded external authority investigation
+
+The one-hop authority report is specified in
+[Authority Review](specifications/AUTHORITY_REVIEW.md). The local CLI captures
+separate fixed-anchor reports for USDC, WETH and Uniswap V3 Factory. Each
+capture repeats its own graph at the same height before exclusive writing.
+The three targets need not share a block or provider; each report retains
+its own provenance. Use `--report ID PROVIDER` for offline commitment and
+node-integrity checks or `--verify ID PROVIDER` for exact historical replay.
+Neither offline checking nor live RPC consistency authenticates state or
+proves effective authorization. No execution is authorized.
+
+    bun core/investigation/integration/arbitrum-authority-report.cli.ts --inspect ADDRESS official
+    bun core/investigation/integration/arbitrum-authority-report.cli.ts --report usdc official
+
+The second command requires the provider actually recorded in the saved file.

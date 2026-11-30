@@ -221,3 +221,11 @@ criteria.
 
 Production deployment requires additional security and operational
 readiness decisions.
+
+### External authority investigation checkpoint
+
+Bounded one-hop authority-signal graphs and conservative protection-review
+plans have been captured on Arbitrum Sepolia. Exact byte-pattern recognition
+is not an authorization-policy audit. Keep effective privilege analysis,
+key provenance, chain-local PQ enforcement and safe migration feasibility
+open. Agent attribution and product integration remain separate milestones.

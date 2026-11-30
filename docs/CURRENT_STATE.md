@@ -100,3 +100,21 @@ using official, was collected and repeated at the same height during
 capture. See `core/investigation/evidence/arbitrum-sepolia/control-review-recent-v1.json`.
 This is read-only RPC observation; it does not establish general permission
 semantics, cross-chain post-quantum protection or historical replay availability.
+
+## Authority investigation checkpoint
+
+Three independent public testnet authority reviews are recorded under
+`core/investigation/evidence/arbitrum-sepolia/authority-*-v1.json`.
+Each was collected twice at its own exact anchor during capture; subsequent
+offline integrity checks do not imply historical state is still available.
+
+| Demo | Provider | Block | Block hash |
+|---|---|---|---|
+| usdc | official | `333980978` | `0x7cec792e64f3040688ba2d585bedae34c39eb44927fc557d93247b5cd32c60ed` |
+| weth | official | `333981023` | `0x16a1c83492684813a16e54deeb68d33f3c1a84cbbbf57e752123dc4b327cb2fb` |
+| uniswap-v3-factory | official | `333981056` | `0x2c2e144c3ebc2f380152121b9d9268a6af43f6873a1ba7d3356cea97e6bcb3b0` |
+
+The bounded one-hop graph observes role and slot signals and account runtime
+patterns. Cryptographic exposure and effective permission semantics remain
+unverified; review alternatives are not feasible or executable proposals.
+See `core/investigation/specifications/AUTHORITY_REVIEW.md`.
