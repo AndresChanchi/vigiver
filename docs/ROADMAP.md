@@ -111,6 +111,10 @@ permission analysis is not a prerequisite for the controlled Diana demo.
 
 ### Agent
 
+- [x] Define bounded review-session transitions, evidence commitments and deterministic path selection.
+- [x] Connect the reference planner to saved evidence and explicit fresh external investigation.
+- [ ] Validate actual inference selection and its adapter failure paths.
+
 - [ ] Connect the agent to bounded investigation tools.
 - [ ] Support iterative tool selection and evidence evaluation.
 - [ ] Generate typed mitigation proposals.
@@ -124,6 +128,10 @@ and prepares an evidence-backed proposal without unrestricted
 execution authority.
 
 ## Phase 4 — Integrated resilience workflow
+
+The read-only static preview has source and a local build gate. Verify the
+actual browser (saved and fresh modes) before marking the UX gate complete.
+The deterministic reference planner is not an AI model.
 
 - [ ] Present investigation findings in accessible language.
 - [ ] Support read-only use without mandatory authentication.

@@ -118,3 +118,11 @@ The bounded one-hop graph observes role and slot signals and account runtime
 patterns. Cryptographic exposure and effective permission semantics remain
 unverified; review alternatives are not feasible or executable proposals.
 See `core/investigation/specifications/AUTHORITY_REVIEW.md`.
+
+## Read-only product preview
+
+`core/agent/` contains bounded review sessions and evidence adapters. The
+reference planner is deterministic; it does not establish an AI integration.
+`apps/web/` builds a static, wallet-free review preview. Its actual browser
+behavior, fresh RPC CORS, attribution and integrated authorization remain
+separate acceptance gates. See [MVP delivery](MVP.md).
