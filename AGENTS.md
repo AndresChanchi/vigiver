@@ -2,7 +2,7 @@
 
 ## Start here
 
-Read README.md, docs/ENGINEERING_STANDARDS.md, docs/CURRENT_STATE.md, docs/ROADMAP.md, docs/ARCHITECTURE.md, contracts/README.md, then the actual relevant specifications, implementation, tests and evidence. Do not infer capabilities from folder names or prior chat history. Keep intended architecture separate from verified implementation.
+Read README.md, docs/ENGINEERING_STANDARDS.md, docs/CURRENT_STATE.md, docs/ROADMAP.md, docs/MVP.md, docs/ARCHITECTURE.md, contracts/README.md, then the actual relevant specifications, implementation, tests and evidence. Do not infer capabilities from folder names or prior chat history. Keep intended architecture separate from verified implementation.
 
 ## Resume in any new session
 

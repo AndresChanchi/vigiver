@@ -214,8 +214,8 @@ This establishes the reference protected execution component, not the complete a
 | Automatic native transaction admission | Reconciled for the reference workflow |
 | Local regression gate | 198 Solidity tests passed at the authorization checkpoint; run `bun test core/` for the current TypeScript gate |
 | Developer wallet tooling | QoreX-specific browser workflows |
-| Portable EVM investigation | Historical Diana observations reproduced; reference-only authority and mitigation assessment |
-| Agent, Concordium attribution, product UI | Planned |
+| Portable EVM investigation | Historical Diana evidence and three bounded Arbitrum Sepolia authority reviews reproduced during capture |
+| Agent, Concordium attribution, product UI | Integration is the next product milestone |
 | Immutable on-chain release registry | Specified, not implemented |
 | Successor migration and recovery | Not implemented |
 
@@ -228,12 +228,14 @@ make -C contracts context
 make -C contracts context-live
 ```
 
-The first command verifies saved evidence and reports the repository context. The second additionally reproduces historical RPC observations. Neither requests wallet access or sends transactions.
+The first command verifies saved evidence and reports the repository context. The second attempts historical RPC reproduction, which depends on provider state retention. Neither requests wallet access or sends transactions. A historical RPC failure does not erase previously preserved evidence.
 
 ### Technical documentation
 
 - [Current State](docs/CURRENT_STATE.md)
 - [Roadmap](docs/ROADMAP.md)
+- [MVP delivery and acceptance gates](docs/MVP.md)
+- [Engineering Standards](docs/ENGINEERING_STANDARDS.md)
 - [System Architecture](docs/ARCHITECTURE.md)
 - [Contract Development](contracts/README.md)
 - [Authorization Specification](contracts/specifications/AUTHORIZATION.md)

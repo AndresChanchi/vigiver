@@ -92,7 +92,8 @@ This is the recommended next product-oriented vertical slice. Begin with a deter
 ### Investigation
 
 - [x] Implement a portable EVM investigation capability (runtime and bounded owner probe).
-- [ ] Inspect contract bytecode, ownership and relevant permissions.
+- [x] Observe bytecode, owner getters, known proxy slots and one-hop authority signals.
+- [ ] Establish effective permission semantics beyond reviewed implementations.
 - [ ] Identify supported authority-transfer mechanisms.
 - [x] Produce structured, reproducible findings for the reviewed Diana reference.
 - [x] Identify unavailable mitigation paths for the reference and explicitly reject unsupported targets.
@@ -103,6 +104,10 @@ reference assessment distinguishes conditional ownership transfer from v1's
 unsupported onward migration. Three public Arbitrum Sepolia contracts were observed and reproduced at one
 recorded block. General permission analysis remains open; a successful owner
 probe is not proof of administrative authority.
+
+The separately anchored authority reports and review plans are now recorded.
+Prioritize the integrated MVP described in [MVP delivery](MVP.md). Broader
+permission analysis is not a prerequisite for the controlled Diana demo.
 
 ### Agent
 
@@ -192,9 +197,9 @@ demonstrating one protected intervention.
 2. Define deterministic EVM investigation and evidence types through TDD.
 3. Inspect code, permissions and supported authority-transfer paths; reject unsupported targets.
 4. Demonstrate read-only investigation on Arbitrum Sepolia.
-5. Establish Concordium agent identity and proposal attribution; do not imply native cross-chain verification without evidence.
-6. Connect bounded agent reasoning to deterministic tools and policy validation.
-7. Integrate accessible proposal review, wallet authorization and outcome verification in the client.
+5. Connect bounded review tools and expose an accessible read-only client.
+6. Integrate actual inference and Concordium testnet agent attribution; do not imply native cross-chain verification without evidence.
+7. Integrate wallet authorization and outcome verification for a controlled Diana operation; finish the audit and submission gates in [MVP delivery](MVP.md).
 8. Demonstrate the complete testnet resilience workflow.
 9. Introduce the immutable registry and successor-compatible releases under their separately specified security requirements.
 

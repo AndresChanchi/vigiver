@@ -58,7 +58,7 @@ The portable batch investigation and Arbitrum Sepolia CLI additionally captured
 and reproduced three public testnet contracts (USDC, WETH and Uniswap V3 Factory)
 at one historical block. See `core/investigation/evidence/arbitrum-sepolia/public-contracts-v1.json`.
 All external mitigation findings remain unsupported; no signature or transaction
-was requested. The reported cumulative TypeScript regression gate is 100 tests.
+was requested. The original batch checkpoint reported 100 TypeScript tests; the later authority-review checkpoint reported 158 passing tests.
 
 ## Environment and verification
 
@@ -89,7 +89,7 @@ Historical verification does not sign or broadcast. Do not use migration or exec
 
 ## Recommended continuation
 
-Next: extend deterministic permission rules only against reviewed implementations and sufficient evidence; establish bounded agent tools. External Arbitrum Sepolia read-only investigation is reproduced, not external execution. Establish Concordium identity and proposal attribution; connect bounded agent tools; integrate accessible proposal review and wallet authorization. Registry remains accepted but not implemented; successor-safe release design is outstanding. See [Roadmap](ROADMAP.md). Do not begin a new phase until the developer chooses it.
+Next: integrate bounded review sessions and a usable read-only client, then actual inference, Concordium identity and proposal attribution, and a controlled Diana authorization workflow. External Arbitrum investigation is read-only; broader permission rules and registry evolution are deferred. See [MVP delivery](MVP.md) and [Roadmap](ROADMAP.md).
 
 ## Recent external control review
 
