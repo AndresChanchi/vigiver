@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+import {test} from "bun:test";
+import assert from "node:assert/strict";
+import {runBoundedRpcOperation,RpcOperationBudgetError,type RpcOperationSummary} from "./bounded-rpc-operation.ts";
+import type {RpcEvent} from "./rpc-observability.ts";
+const URL="https://rpc.example/",reply=()=>new Response(JSON.stringify({jsonrpc:"2.0",id:1,result:"0x66eee"}));
+test("caps actual requests even if operation catches individual failures",async()=>{let calls=0;const events:(RpcEvent|RpcOperationSummary)[]=[];await assert.rejects(runBoundedRpcOperation(URL,"fixture",async r=>{await r.chainId();try{await r.chainId();}catch{}return true;},e=>events.push(e),{maxRequests:1,fetch:async()=>{calls++;return reply();}}),e=>e instanceof RpcOperationBudgetError&&e.kind==="request-budget");assert.equal(calls,1);const summary=events.at(-1) as RpcOperationSummary;assert.equal(summary.budgetFailure,"request-budget");assert.equal(summary.outcome,"failed");});
+test("counts retry fetches and isolates diagnostic sink failures",async()=>{let calls=0;const result=await runBoundedRpcOperation(URL,"fixture",r=>r.chainId(),()=>{throw Error("sink");},{maxRequests:2,pause:async()=>{},fetch:async()=>++calls===1?new Response("busy",{status:503}):reply()});assert.equal(result,"0x66eee");assert.equal(calls,2);});
+test("operation deadline aborts in-flight fetch and prevents further transport",async()=>{let calls=0,aborted=false;await assert.rejects(runBoundedRpcOperation(URL,"fixture",r=>r.chainId(),()=>{},{deadlineMs:20,pause:async()=>{},fetch:async(_,init)=>{calls++;return new Promise<Response>((_,reject)=>{const signal=init!.signal!;const abort=()=>{aborted=true;reject(Error("cancelled"));};if(signal.aborted)abort();else signal.addEventListener("abort",abort,{once:true});});}}),e=>e instanceof RpcOperationBudgetError&&e.kind==="deadline");assert.equal(calls,1);assert.equal(aborted,true);});

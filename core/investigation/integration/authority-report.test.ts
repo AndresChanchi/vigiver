@@ -1,0 +1,11 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+import {test} from "bun:test";
+import assert from "node:assert/strict";
+import {captureAuthorityReport,checkSavedAuthorityReport,reproduceAuthorityReport,serializeAuthorityReport} from "./authority-report.ts";
+import {fixture,TARGET} from "../evm/authority-fixture.ts";
+const req={chainId:421614n,address:TARGET,sourceId:"fixture",provider:"fixture"};
+test("captures twice at one resolved height and commits deterministic report",async()=>{const f=fixture({proxy:true});const report=await captureAuthorityReport(f.reader,req);assert.equal(f.calls.filter(c=>c.block==="latest").length,1);assert.equal(f.calls.filter(c=>c.method==="code"&&c.address===TARGET).length,2);assert.equal(report.report.review.graph.block.number,"32");assert.match(report.reportSha256,/^0x[0-9a-f]{64}$/);assert.equal(report.report.review.proposal.executionAuthorized,false);});
+test("historical reproduction uses only saved height and rejects another provider",async()=>{const f=fixture();const raw=serializeAuthorityReport(await captureAuthorityReport(f.reader,req));f.calls.length=0;assert.equal(serializeAuthorityReport(await reproduceAuthorityReport(f.reader,req,raw)),raw);assert.equal(f.calls.filter(c=>c.block==="latest").length,0);await assert.rejects(reproduceAuthorityReport(f.reader,{...req,provider:"other"},raw),/identity/);});
+test("rejects changed report or conflicting repeat",async()=>{const f=fixture();const report=await captureAuthorityReport(f.reader,req);await assert.rejects(checkSavedAuthorityReport({...report,reportSha256:"0x"+"ff".repeat(32)},req),/commitment/);let count=0;const reader={...f.reader,code:async(a:string,b:string)=>a===TARGET?(++count===1?"0x6000":"0x6001"):f.reader.code(a,b)};await assert.rejects(captureAuthorityReport(reader,req),/mismatch/);});
+test("empty runtime and wrong chain stop capture",async()=>{await assert.rejects(captureAuthorityReport(fixture({codes:{[TARGET]:"0x"}}).reader,req),/empty/);await assert.rejects(captureAuthorityReport(fixture().reader,{...req,chainId:1n}),/chain ID/);});
+test("incomplete storage fails rather than reporting no known proxy signals",async()=>{const f=fixture();await assert.rejects(captureAuthorityReport({...f.reader,storage:async()=>{throw Error("unavailable");}},req),/storage evidence incomplete/);});
