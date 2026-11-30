@@ -1,0 +1,7 @@
+[install]
+registry = "https://registry.npmjs.org/"
+exact = true
+production = false
+minimumReleaseAge = 259200
+ignoreScripts = true
+auto = "disable"
