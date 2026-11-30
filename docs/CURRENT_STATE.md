@@ -90,3 +90,13 @@ Historical verification does not sign or broadcast. Do not use migration or exec
 ## Recommended continuation
 
 Next: extend deterministic permission rules only against reviewed implementations and sufficient evidence; establish bounded agent tools. External Arbitrum Sepolia read-only investigation is reproduced, not external execution. Establish Concordium identity and proposal attribution; connect bounded agent tools; integrate accessible proposal review and wallet authorization. Registry remains accepted but not implemented; successor-safe release design is outstanding. See [Roadmap](ROADMAP.md). Do not begin a new phase until the developer chooses it.
+
+## Recent external control review
+
+The original Arbitrum observations remain preserved at block 333782009.
+Extended reproduction at that historical height was blocked by RPC state
+availability. A separate recent snapshot at block 333790750 (0x203db45f94a73edb511d30d522c2ef37f54864c669e303dfc3b2d39d9b441491),
+using official, was collected and repeated at the same height during
+capture. See `core/investigation/evidence/arbitrum-sepolia/control-review-recent-v1.json`.
+This is read-only RPC observation; it does not establish general permission
+semantics, cross-chain post-quantum protection or historical replay availability.

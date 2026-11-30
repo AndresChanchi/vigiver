@@ -300,3 +300,38 @@ verifiable attribution. No wallet, frontend or Solidity change is required here.
 
 References: [EIP-1474](https://eips.ethereum.org/EIPS/eip-1474) and
 [EIP-1898](https://eips.ethereum.org/EIPS/eip-1898).
+
+## Recent external control snapshot
+
+The earlier public observations at block 333782009 remain intact. Three
+public providers returned the original block header but failed the historical
+USDC bytecode read during extended review. This is evidence of unavailable
+historical state through those endpoints, not proof of their node configuration.
+The original historical control-review command remains strict; it does not
+fall back to latest.
+
+The separate recent snapshot was captured from provider `official` at block
+`333790750` (`0x203db45f94a73edb511d30d522c2ef37f54864c669e303dfc3b2d39d9b441491`). Two independent collections at the same resolved
+height matched byte-for-byte during capture. The full fresh demo and extended
+slot/getter observations are stored together in
+`evidence/arbitrum-sepolia/control-review-recent-v1.json`. This is not a
+reproduction of block 333782009 or an independently authenticated proof.
+The capture resolves latest once before collecting, then pins the exact
+height and compares the header. Each collection reviews up to three targets
+in parallel. Future historical replay may require archive RPC access.
+
+    bun core/investigation/integration/arbitrum-control-snapshot.cli.ts --verify official
+
+The optional RPC decorator emits bounded JSONL telemetry to stderr with
+provider label, method, sequence, attempt, elapsed time and sanitized
+error category. Raw RPC errors, endpoint URLs and credentials are excluded.
+One retry is allowed for timeout, transport failure and HTTP 429/502/503/504,
+with a 250 ms delay. RPC application errors and other HTTP statuses are not
+retried. A retry of latest, before the anchor is selected, can resolve a
+newer block; all subsequent state reads use the selected height. No automatic
+provider switching or mixed-provider evidence occurs. The provider label is
+configuration metadata, not authentication. An unavailable role getter
+remains an inconclusive probe; inspect telemetry for its cause.
+
+Permission semantics, source/runtime matching and external PQC enforcement
+remain unverified. No action is authorized.
