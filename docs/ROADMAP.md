@@ -261,3 +261,12 @@ and verified proposal attribution, and wallet authorization modules before
 the React UI migration and static publication. Keep all outstanding MVP
 acceptance gates open. The registry and safe successor migration remain
 future work.
+
+## Model-independent agent integration
+
+The user may export a verified public investigation context to an existing
+chat, connect a user-owned model credential, or use local inference. Keep
+actual inference acceptance separate from deterministic reference planning.
+Both hackathon demos target 2026-12-02; Concordium registration and proposal
+attribution remain essential. Optional independent paid analysis providers
+may use the same exchange protocol after x402 settlement is verified. See [Agent integration](AGENT_INTEGRATION.md).
