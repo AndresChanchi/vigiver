@@ -38,3 +38,22 @@ References:
 - https://docs.concordium.com/en/mainnet/technical-reference/agent-registry/agent-card.html
 - https://docs.concordium.com/en/mainnet/how-to/integrations/agent-registry.html
 - https://docs.concordium.com/en/mainnet/technical-reference/agent-registry/mcp-service.html
+
+## Portable current identity verifier
+
+`identity.mjs` uses the official SDK through an injected read-only transport,
+checks the full testnet genesis, pinned module and embedded schema, queries
+`agentOf` at a node-reported finalized block, checks the native record and
+fetches the exact immutable Agent Card bytes. It uses Web Crypto and no Node
+imports. The local probe reuses the already pinned and audited SDK; it does
+not import the admin entrypoint, unlock a key or call a write RPC.
+
+    VIGIVER_TEST_COMMITTED_CARD=1 mise exec node@26.14.0 -- node --test core/agent/concordium/identity.test.mjs
+    mise exec node@26.14.0 -- node tools/concordium-admin/identity-probe.mjs
+
+For the existing WSL DNS issue, set VIGIVER_CONCORDIUM_RPC_IP explicitly to a
+currently verified IPv4. No fallback to historical observations is performed.
+The verifier is restricted to the anchored Vigiver identity; a change to its
+owner, URI, hash, module or schema requires review rather than silent acceptance.
+Node-reported finalization is not independently authenticated consensus.
+Browser transport and actual proposal signature verification remain separate.

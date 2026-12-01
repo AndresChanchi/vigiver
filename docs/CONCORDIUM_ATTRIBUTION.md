@@ -61,3 +61,12 @@ References (checked 2026-11-30):
 - https://docs.concordium.com/en/mainnet/tutorials/verify-account-ownership-signature-proofs/signature-proofs.html
 - https://docs.concordium.com/en/mainnet/tutorials/setup-env.html
 - https://docs.concordium.com/concordium-node-sdk-js/11.1.1/pages/utility-functions.html
+
+## Portable identity reader
+
+`core/agent/concordium/identity.mjs` verifies the pinned current identity and
+exact public card without wallet access. The SDK is injected; the local
+read-only probe uses the existing administrative dependency installation.
+The output explicitly marks proposal signature verification and execution
+authorization false. The browser adapter and signed proposal verification
+remain separate acceptance gates; the core does not import the keystore.
