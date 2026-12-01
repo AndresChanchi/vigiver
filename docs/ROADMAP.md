@@ -120,7 +120,9 @@ permission analysis is not a prerequisite for the controlled Diana demo.
 - [ ] Generate typed mitigation proposals.
 - [ ] Validate proposals through deterministic rules.
 - [ ] Prevent untrusted external content from overriding policy.
-- [ ] Register and verify an agent identity on Concordium testnet.
+- [x] Register native CIS-8004 token 1599 and verify its unanchored state directly on Concordium testnet.
+- [x] Validate administrator read-only preflight, official schema decoding and observed regression fixture.
+- [ ] Anchor the immutable Agent Card and verify the finalized transaction and registry postconditions.
 - [ ] Establish verifiable proposal attribution.
 
 **Completion:** An identifiable agent investigates a real target

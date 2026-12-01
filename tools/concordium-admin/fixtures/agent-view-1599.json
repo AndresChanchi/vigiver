@@ -1,0 +1,87 @@
+{
+  "schema": "vigiver-concordium-agent-view-observation-v1",
+  "network": "testnet",
+  "genesis": "4221332d34e1694168c2a0c0b3fd0f273809612cb13d000d5c2e00e85f50f796",
+  "block": "355f0d8bc6bbb553f1d4ababff76312f737377f535ecb77c0908bf270ed0ea07",
+  "registry": {
+    "index": 12802,
+    "subindex": 0
+  },
+  "module": "0e57473715d1c2a364fa626b8783688db32b7fac9d0e2fc97043da91e1a7d3eb",
+  "entrypoint": "CIS-8004.agentOf",
+  "parameterHex": "083f06000000000000",
+  "returnValueLength": 125,
+  "returnValueHex": "01083f0600000000000052a87a61bb140e7dc672bb3a4204dad0d82f9dac8382d4d1c84dd44c3eb266d30001b19b4bcb0de1f77653335f5b6668d110785ebb95bb9d74187e1e0a0d9bde9616000152a87a61bb140e7dc672bb3a4204dad0d82f9dac8382d4d1c84dd44c3eb266d3001fbbcd32a2010000000000000000",
+  "returnValueSha256": "4d1ed3cad3e8385c618f51fa2f74e07e88d5c4a4b010b61d917f5729d07af2a8",
+  "moduleSchemaLength": 11501,
+  "moduleSchemaSha256": "652dfa6ce2ad6541cc2fd868c24c55f9c5ac009c3970dff39375ffe30dd0aed8",
+  "decoded": {
+    "Some": [
+      {
+        "agent_uri": {
+          "None": []
+        },
+        "agent_wallet": {
+          "Some": [
+            "3a9ZtfSFSGiHYBQG23ZWrNLi6kqpjcJjr49Kbj63utjthDSsLa"
+          ]
+        },
+        "external_reference": {
+          "None": []
+        },
+        "metadata_hash": {
+          "Some": [
+            [
+              "177",
+              "155",
+              "75",
+              "203",
+              "13",
+              "225",
+              "247",
+              "118",
+              "83",
+              "51",
+              "95",
+              "91",
+              "102",
+              "104",
+              "209",
+              "16",
+              "120",
+              "94",
+              "187",
+              "149",
+              "187",
+              "157",
+              "116",
+              "24",
+              "126",
+              "30",
+              "10",
+              "13",
+              "155",
+              "222",
+              "150",
+              "22"
+            ]
+          ]
+        },
+        "on_chain_metadata": [],
+        "owner_account": "3a9ZtfSFSGiHYBQG23ZWrNLi6kqpjcJjr49Kbj63utjthDSsLa",
+        "registered_at": "2026-12-01T18:11:13.311+00:00",
+        "revocation_reason": {
+          "None": []
+        },
+        "revoked_at": {
+          "None": []
+        },
+        "status": {
+          "Active": []
+        },
+        "token_id": "3f06000000000000"
+      }
+    ]
+  },
+  "provenance": "Developer-supplied direct TLS node observation and SDK 11.1.1 schema deserialization; not independently authenticated consensus proof."
+}

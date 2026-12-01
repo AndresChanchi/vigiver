@@ -181,3 +181,34 @@ synthetic browser transport probe is not the product UI. See
 [Agent integration](AGENT_INTEGRATION.md) and [agent commands](../core/agent/README.md).
 The next integration gate is real model acceptance and Concordium testnet
 identity/attribution; new-instance Diana authorization and React remain open.
+
+## Concordium administrator preflight — 2026-12-01
+
+Vigiver's native CIS-8004 token 1599 at registry (12802,0) was observed
+Active directly through the official testnet gRPC TLS endpoint. The
+administrator uses the pinned SDK 11.1.1, Node.js 26.14.0 via Mise and
+Bun 1.4.5. The recorded module schema (11501 bytes, SHA-256
+`652dfa6ce2ad6541cc2fd868c24c55f9c5ac009c3970dff39375ffe30dd0aed8`)
+was checked and the observed 125-byte fixture decoded through the actual
+SDK. SDK values use null-prototype records and bigint byte arrays; only
+the recorded JSON fixture is restored to that native representation.
+
+At finalized block
+`f3ca09dc1d7c3b8f879d6fb29bf35bf55dde8e9a08facb4d93c51f748227b463`,
+the direct owner, token, wallet, active status, empty URI and initial
+metadata hash matched expectations. The owner-invoked setAgentURI
+simulation succeeded, with next/finalized account nonce 2. The immutable
+public card bytes matched the expected SHA-256
+`ac2fb970680e728c10b9edeaebd5c1f2415957bdebb71967261170942ce369b3`.
+The developer reported 11 passing JavaScript tests, four Python parameter
+checks and no advisories reported by Bun audit for 59 installed packages.
+The uuid 11.1.1 override is outside the SDK's declared dependency range;
+installation scripts remain disabled. These are point-in-time results.
+
+System DNS failed in WSL; an explicitly selected IPv4 with the official
+hostname and TLS certificate verification succeeded. No automatic write
+retries or provider switching. This is a node observation, not independently
+authenticated consensus. No owner key was accessed, no production signature
+was made, and no transaction was submitted in this preflight. Agent Card
+anchoring, finalized receipt, proposal attribution and browser acceptance
+remain separate gates. See [administrator tooling](../tools/concordium-admin/README.md).

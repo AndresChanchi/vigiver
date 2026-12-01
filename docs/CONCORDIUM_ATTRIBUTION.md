@@ -1,7 +1,9 @@
 # Concordium owner endorsement v1
 
-Status: specification and unsigned message preparation. No registered identity,
-wallet signature, credential verification or live browser acceptance is asserted.
+Status: specification, unsigned message preparation and directly observed
+native testnet registration (token 1599). The administrator preflight passed
+on 2026-12-01. Agent Card anchoring, actual owner endorsement, credential
+verification for a signed proposal and live browser acceptance remain open.
 
 The MVP of both hackathons uses external chat or user-owned inference. x402,
 custom faucets, bridges and account abstraction are deferred. The same product
