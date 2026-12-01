@@ -169,3 +169,15 @@ and explicit QoreX authorization, controlled migration and protected
 execution from the application, React UI, browser acceptance and static
 publication. No registry, recovery, native key synchronization or general
 external mitigation claim is added by this checkpoint.
+
+## Provider-independent agent implementation checkpoint
+
+The portable external-chat context and decision validation modules support
+the four saved investigation checkpoints. The connected-model adapter has
+explicit Groq and local Ollama presets with bounded, validated tool selection.
+The implementation and fixture tests do not establish real provider inference,
+release-origin CORS, Concordium registration or proposal attribution. The
+synthetic browser transport probe is not the product UI. See
+[Agent integration](AGENT_INTEGRATION.md) and [agent commands](../core/agent/README.md).
+The next integration gate is real model acceptance and Concordium testnet
+identity/attribution; new-instance Diana authorization and React remain open.

@@ -27,3 +27,46 @@ Only an ordered subset of the evidence's review paths can be selected.
 Evidence is revalidated and the review is reconstructed locally. Arbitrary
 chat prose is not parsed as instructions. No signing, registration, identity
 attribution, transaction preparation or broadcast occurs.
+
+## User-selected model (BYOK or local)
+
+The initial fetch adapter supports Groq strict JSON-schema-capable models and
+Ollama on the explicit local endpoint. No new SDK dependency. The `Planner`
+port remains provider-independent. The model receives the compact public
+findings after evidence inspection and may choose only allowed review tools.
+Do not paste credentials into a chat or commit them. Run in Bash without
+shell tracing; input is hidden and the credential is passed only to Bun's
+process environment for this invocation:
+
+```bash
+read -rsp 'Groq API key: ' GROQ_API_KEY; printf '\n'
+GROQ_API_KEY="$GROQ_API_KEY" bun core/agent/model-review.cli.ts usdc groq openai/gpt-oss-20b
+unset GROQ_API_KEY
+```
+
+For an already running local Ollama server and an installed model:
+
+```bash
+bun core/agent/model-review.cli.ts usdc ollama qwen3:4b
+```
+
+These explicit commands may consume the user's model quota. No provider
+fallback, automatic retry, credential persistence or wallet access. The
+existing five-step and five-second-per-planner-call limits remain; the
+HTTP adapter has a 4.5-second subdeadline. Slow models fail explicitly.
+
+Browser transport acceptance (optional, not the product UI):
+
+```bash
+probe_dir="$(mktemp -d "$HOME/vigiver-tools/model-probe-XXXXXX")"
+bun build core/agent/model-browser-probe.ts --target browser --outfile "$probe_dir/probe.js"
+cp core/agent/model-browser-probe.html "$probe_dir/index.html"
+python3 -m http.server 8766 --bind 127.0.0.1 --directory "$probe_dir"
+```
+
+Visit http://localhost:8766 in the browser, choose a provider and run the
+synthetic test explicitly. The key is only held in the request scope and
+cleared from the input, but browser memory is not a security vault. Ollama
+must allow the exact selected origin and the browser must permit local
+network access. A loopback success does not establish release-origin CORS.
+No live result is assumed by the unit tests.
