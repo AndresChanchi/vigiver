@@ -94,3 +94,17 @@ Never include personal annotations or private material.
 
 Reference:
 https://www.conventionalcommits.org/en/v1.0.0/
+
+## Independent Foundry release
+
+Preserve the historical authorization evidence and independently deployed
+Foundry release separately. Read-only gates:
+
+    make -C contracts foundry-release-check
+    make -C contracts foundry-release-live
+    make -C contracts foundry-release-status
+    make -C contracts export-abi
+
+Use the new release manifest for new-instance integration. Do not deploy,
+migrate ownership or broadcast as part of evidence reproduction. The
+explicit deployment Makefile targets are for new user-approved operations.

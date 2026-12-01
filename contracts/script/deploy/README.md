@@ -19,7 +19,7 @@ its addresses, manifests or evidence.
 
 ## Deployment stages
 
-DeployVigiver exposes two independent entry points:
+DeployVigiver exposes two local-test entry points and two remote Diana entry points (below):
 
 1. runTarget(address,address,bytes32,uint256)
 2. runController(address,address,bytes32,address,uint256)
@@ -169,7 +169,10 @@ Using Foundry 1.10.0 and Solidity 0.8.39:
   0x5f5cd75efc0493156df1f4e58189f1471b877a78c64703d02173c2b869a9bd2b
 - Foundry classified the prepared transaction as CREATE
   with exactArtifactMatch enabled.
-- Live adapter-based broadcasts: not yet verified.
+- Both adapter-based broadcasts succeeded through forge script.
+- Runtime and constructor state verified for both contracts.
+- Native admission reconciled through the release verifier.
+- New instance ownership migration was not performed at deployment.
 
 ### Trust boundaries
 
@@ -190,3 +193,75 @@ Production contracts and constructor validation remain intact.
 https://github.com/qorechain/qorechain-asset-kit
 
 https://github.com/foundry-rs/foundry/tree/083e22994195d6a7e3ad3104d0b57f478c9b9062/crates/script/src
+
+## Recorded Foundry release — 2026-11-30
+
+| Contract | Address | Block |
+|---|---|---:|
+| ControlledAdministrativeTarget | `0xddcef468e8f399a132e8b8e38a7c91e0185ab606` | 11057993 |
+| ProtectedAuthorizationController | `0xdeeb27c1ec2876cc944df735a9d274156471edb7` | 11058405 |
+
+Deployment revision: `c5e5bdf406e3a4fe91c853fd25be57440098ab8f`.
+Combined EVM receipt fees: 0.2408526 QOR, excluding native opening costs.
+See [release manifest](../../deployments/diana/authorization-v1-foundry.json).
+
+## Operational runbook
+
+From `contracts/`, for a NEW reviewed deployment, export the public
+`DEPLOYER`, `AUTHORITY`, `AUTHORITY_KEY_HASH`, `NATIVE_ACCOUNT`, and for
+controller creation `TARGET`. `KEYSTORE` defaults to `vigiver-diana`;
+`INITIAL_PARAMETER` defaults to `10`. Use a dedicated testnet signer and
+an encrypted Foundry keystore imported interactively. Do not pass secrets
+or a keystore password in arguments or commit them.
+
+```bash
+make deployment-test
+make deployment-tool-test
+make diana-deploy-dry-run STAGE=target
+```
+
+Open the matching coin-60 native QoreX window manually. For each stage:
+
+| Setting | Target | Controller |
+|---|---:|---:|
+| Blocks | 1000 | 1000 |
+| Maximum transactions | 1 | 1 |
+| Spending cap (QOR) | 1 | 2 |
+
+Allow any contract, with no destination restriction. This grants a bounded
+classical EVM admission window, not a PQC application authorization.
+Only after reviewing the operation:
+
+```bash
+make diana-deploy STAGE=target
+```
+
+Independently verify the mined creation, runtime, event and owner before
+setting `TARGET` to the new address. Prepare controller creation with
+`make diana-deploy-dry-run STAGE=controller`. Open a new window and use
+`make diana-deploy STAGE=controller` only after explicit approval.
+
+The wrapper estimates a conservative fee budget; actual mined fee fields
+and native events are authoritative. The wrapper is locally tested; the
+recorded creations were executed directly through the underlying Solidity
+scripts before this wrapper was introduced. Never auto-retry ambiguous
+broadcasts. Reconcile receipts, nonce and native admission first.
+
+## Release tooling
+
+`make foundry-release-capture` is a one-time capture for the recorded
+2026-11-30 release; it requires both original live Foundry artifacts and
+refuses to overwrite an existing manifest. It is not a general deployment
+manifest generator. Later checks only require the committed manifest and
+compiled artifacts. The native summary is derived from the existing
+verifier; historical replay retrieves native events again. Saved summaries
+are not standalone consensus proofs.
+
+```bash
+make foundry-release-check
+make foundry-release-live
+make foundry-release-status
+make export-abi
+```
+
+Do not redeploy to recover missing historical RPC data or generated files.

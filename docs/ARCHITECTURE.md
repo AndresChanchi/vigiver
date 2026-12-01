@@ -481,3 +481,15 @@ The architectural decision is described in [ADR 0001](adr/0001-immutable-contrac
 - [Arbitrum Documentation](https://docs.arbitrum.io/)
 
 This document describes the intended system architecture. Component specifications and implementation evidence establish the guarantees of individual capabilities.
+
+## Contract release and application boundary
+
+The independent Diana Foundry release contains two production contracts.
+Libraries are compiled into consumers; native precompiles belong to
+QoreChain. The versioned manifest binds creation transactions, compiler
+configuration, runtime commitments and initial state. Compiler ABIs and
+release coordinates form a generated public integration bundle. Historical
+reference evidence is kept separate from new-instance execution. The
+application verifies fresh state before any authorization; the manifest is
+not a permission oracle. Concordium attribution remains a separate trust
+domain from native admission and application authorization.

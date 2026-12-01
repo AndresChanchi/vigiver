@@ -21,3 +21,18 @@ endpoint; saved mode loads only the hosted static evidence. A CORS or RPC
 failure must be reported as such; do not silently fall back. Export contains
 the review and underlying public evidence. Verify the actual browser before
 claiming that the preview is working live. No registration or signing action.
+
+## Prepared application toolchain
+
+React 19.3.1, Vite 8.4.0, TypeScript 7.0.2 and Bun 1.4.5 are selected.
+The existing static preview remains the implemented UI; the React migration
+and integrated signing are pending. From the repository root:
+
+```bash
+make -C contracts export-abi
+```
+
+This generates `contracts/abi/authorization-v1.json`. The future application
+build will consume this public artifact and validate current deployment state.
+Never import Foundry cache. The historical Diana saved-evidence scenario is
+separate from the independent controlled instance.

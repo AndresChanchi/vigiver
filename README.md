@@ -213,12 +213,30 @@ This establishes the reference protected execution component, not the complete a
 | Ownership migration and protected execution | Confirmed on Diana |
 | Automatic native transaction admission | Reconciled for the reference workflow |
 | Local regression gate | 198 Solidity tests passed at the authorization checkpoint; run `bun test core/` for the current TypeScript gate |
-| Developer wallet tooling | QoreX-specific browser workflows |
+| Reproducible Foundry deployment | Both production contracts deployed on Diana |
+| Developer wallet tooling | QoreX-specific browser workflows and encrypted Foundry keystore |
+| Contract integration artifacts | Separate versioned release manifest and generated ABI bundle |
 | Portable EVM investigation | Historical Diana evidence and three bounded Arbitrum Sepolia authority reviews reproduced during capture |
 | Review session and static client | Deterministic review preview; actual AI inference, Concordium attribution and integrated signing remain pending |
 | QCAI automated assessment | Two stages completed for the canonical encoding library; 95/100 in both reports |
 | Immutable on-chain release registry | Specified, not implemented |
 | Successor migration and recovery | Not implemented |
+
+### Independent Foundry deployment
+
+| Contract | Diana testnet address |
+|---|---|
+| ControlledAdministrativeTarget | `0xddcef468e8f399a132e8b8e38a7c91e0185ab606` |
+| ProtectedAuthorizationController | `0xdeeb27c1ec2876cc944df735a9d274156471edb7` |
+
+Both contracts were created through Solidity Foundry scripts with explicit
+native PQC windows. The new target remained under its original administrator
+at deployment, ready for a fresh, explicitly authorized mitigation workflow.
+The previous protected reference is preserved separately. Deployment does not
+establish current ownership, protection or authorization.
+
+See the [Foundry release manifest](contracts/deployments/diana/authorization-v1-foundry.json)
+and [deployment runbook](contracts/script/deploy/README.md).
 
 ### Verify the milestone
 
@@ -230,6 +248,18 @@ make -C contracts context-live
 ```
 
 The first command verifies saved evidence and reports the repository context. The second attempts historical RPC reproduction, which depends on provider state retention. Neither requests wallet access or sends transactions. A historical RPC failure does not erase previously preserved evidence.
+
+For the independent Foundry instance:
+
+```bash
+make -C contracts foundry-release-check
+make -C contracts foundry-release-live
+make -C contracts foundry-release-status
+make -C contracts export-abi
+```
+
+These commands distinguish saved evidence, historical RPC reproduction,
+current observations and generated integration artifacts. They do not broadcast.
 
 ### Technical documentation
 

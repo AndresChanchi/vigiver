@@ -244,3 +244,20 @@ plans have been captured on Arbitrum Sepolia. Exact byte-pattern recognition
 is not an authorization-policy audit. Keep effective privilege analysis,
 key provenance, chain-local PQ enforcement and safe migration feasibility
 open. Agent attribution and product integration remain separate milestones.
+
+## Independent Foundry deployment checkpoint — 2026-11-30
+
+- [x] Adapt local Foundry script execution to Diana native precompiles.
+- [x] Deploy both production contracts through Solidity Foundry scripts.
+- [x] Verify creation transactions, runtime, initial state and native admission.
+- [x] Preserve a separate Foundry release manifest and verification commands.
+- [x] Generate reproducible public application ABI and deployment coordinates.
+- [ ] Integrate the independent instance into the controlled application workflow.
+
+The previously completed Phase 2 reference workflow remains historical.
+No additional QoreChain production contract is required for the controlled
+v1 demonstration. Prioritize actual bounded inference, Concordium identity
+and verified proposal attribution, and wallet authorization modules before
+the React UI migration and static publication. Keep all outstanding MVP
+acceptance gates open. The registry and safe successor migration remain
+future work.

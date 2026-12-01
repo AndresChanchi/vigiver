@@ -141,3 +141,31 @@ in [Security Assessment](AUDIT.md).
 
 The assessment does not cover the complete contract system.
 The historical Diana deployment predates the assessment.
+
+## Independent Foundry release checkpoint — 2026-11-30
+
+Both production Solidity contracts were deployed through Foundry scripts at
+revision `c5e5bdf406e3a4fe91c853fd25be57440098ab8f`.
+
+| Property | Target | Controller |
+|---|---|---|
+| Address | `0xddcef468e8f399a132e8b8e38a7c91e0185ab606` | `0xdeeb27c1ec2876cc944df735a9d274156471edb7` |
+| Block | 11057993 | 11058405 |
+| Gas used | 223953 | 1916959 |
+
+Both creations, constructor events, runtime, initial state and native
+admission are recorded in the [Foundry release manifest](../contracts/deployments/diana/authorization-v1-foundry.json).
+The new target retained its initial owner and parameter 10 at deployment;
+the controller started at epoch 1, nonce 0 and revoked false. The historical
+protected reference is unchanged. This checkpoint is not a claim about
+current state. Use `make -C contracts foundry-release-status` for a fresh
+observation and `make -C contracts export-abi` for generated integration data.
+
+The React 19.3.1, Vite 8.4.0, TypeScript 7.0.2 and Bun 1.4.5 toolchain is
+prepared; the actual UI remains the original read-only static preview.
+The remaining integrated MVP gates are real bounded inference, Concordium
+agent registration and verified proposal attribution, fresh Diana state
+and explicit QoreX authorization, controlled migration and protected
+execution from the application, React UI, browser acceptance and static
+publication. No registry, recovery, native key synchronization or general
+external mitigation claim is added by this checkpoint.

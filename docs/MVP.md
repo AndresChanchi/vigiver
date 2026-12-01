@@ -11,7 +11,7 @@ project-operated backend. A local development HTTP server is not a backend.
 |---|---|
 | External existing contract | USDC, WETH, or Uniswap V3 Factory on Arbitrum Sepolia; show observed control signals, not proof of effective permissions. |
 | Controlled protection | Diana reference target, migrated to the immutable PQ controller; show the confirmed parameter 10 -> 11 operation and the simulated rejection of replay. |
-| New intervention | Fresh state checks, reviewed exact operation, explicit QoreX authorization, receipt and postcondition verification. Not yet integrated. |
+| New intervention | Independent Foundry-deployed Diana instance; fresh state, reviewed migration and operation, explicit QoreX authorization, receipt and postcondition verification. Not yet integrated. |
 | Agent attribution | CIS-8004 registration on Concordium testnet and a separately verified proposal signature. Not yet implemented. |
 
 Do not present the historical Diana transaction as a new action, or an
@@ -79,3 +79,12 @@ Integrate real inference, Concordium testnet attribution and the controlled
 Diana workflow; finish the release gates. Defer broad proxy/AA analysis,
 registry versioning, persistent monitoring, arbitrary cross-chain mitigation,
 automated payments and recovery until they have concrete requirements.
+
+## Controlled deployment inputs
+
+Use the [Foundry release manifest](../contracts/deployments/diana/authorization-v1-foundry.json)
+and generated public ABI bundle (`make -C contracts export-abi`). The
+new instance was initialized under its conventional administrator. Establish
+fresh ownership, controller configuration and key readiness before an
+explicitly approved migration. Preserve the separate historical reference.
+A new authorization must bind the new controller, target and fresh state.

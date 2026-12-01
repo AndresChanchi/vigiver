@@ -1,6 +1,6 @@
 # Smart Contracts
 
-On-chain infrastructure for cryptographic verification, protected authorization, contract version management, and security recovery.
+On-chain infrastructure for cryptographic verification and protected authorization. Immutable release management and recovery remain specified future capabilities.
 
 ## Toolchain
 
@@ -43,6 +43,7 @@ Requirements:
 - Git
 - Bash or a compatible shell
 - cURL
+- Python 3 (standard library)
 - Foundry
 - GNU Make for Makefile targets
 
@@ -267,10 +268,13 @@ Interfaces, libraries, and abstractions are located near the domain responsibili
 | Stateful controller invariants | Implemented; locally tested |
 | Atomic executor composition | Locally tested; test-only executor |
 | Immutable contract registry | Specified |
-| Live target deployment | Verified on Diana |
-| Live controller deployment | Verified on Diana |
-| Automatic native authorization windows | Observed on Diana |
-| Protected administrative execution | Pending ownership migration |
+| Historical target and controller deployments | Verified on Diana |
+| Historical protected execution | Confirmed after ownership migration |
+| Native authorization windows | Observed and reconciled on Diana |
+| Foundry deployment adapter | Implemented and tested |
+| Independent Foundry target and controller | Both deployed and verified on Diana |
+| Recorded Foundry release and generated ABI | Available |
+| New instance ownership migration | Not performed at deployment |
 
 The existing `QorePqcVerifier` library establishes cryptographic
 signature validity.
@@ -290,8 +294,14 @@ Additional composition and resource validation is documented in
 Native executor and deployment evidence is documented in
 [Native Executor Validation](evidence/NATIVE_EXECUTOR_VALIDATION.md).
 
-Verified deployment addresses and initial state are recorded in
-[Authorization v1 Deployment](deployments/diana/authorization-v1.json).
+Deployment records are separate:
+
+- [Historical Authorization v1](deployments/diana/authorization-v1.json).
+- [Independent Foundry release](deployments/diana/authorization-v1-foundry.json).
+
+The first supports reproduction of the completed reference workflow. The
+second records the new controlled instance. Neither manifest is a current
+permission oracle.
 
 ## Development commands
 
@@ -503,23 +513,60 @@ cast call \
 
 Set `CONTRACT_ADDRESS` to the intended deployment and `FUNCTION_SIGNATURE` to the required ABI signature. Supply function arguments when required.
 
-### Deployment simulation
+### Reproducible deployment
 
-Once a deployment script exists:
+Exactly two production Solidity contracts require independent deployment:
+`ControlledAdministrativeTarget` and `ProtectedAuthorizationController`.
+The three internal libraries are compiled into their consumers. Interfaces
+and native QoreChain precompiles do not require project deployment. The
+immutable version registry is not implemented.
+
+`script/deploy/DeployVigiver.s.sol` contains both staged creation entry
+points. `DianaPreflight` queries real native key status and creation runtime
+through read-only RPC; account-specific replay adapts local script execution.
+No production constructor is modified. `--skip-simulation` skips secondary
+local simulation, not execution of the initial script. Remote creation and
+mined-state checks remain required.
+
+Use the [deployment runbook](script/deploy/README.md) for public account
+configuration, explicit native admission and encrypted keystore signing.
+For new deployments only, the Makefile exposes:
 
 ```bash
-forge script "$DEPLOY_SCRIPT" \
-  --rpc-url "$QORE_RPC" \
-  -vvvv
+make deployment-test
+make deployment-tool-test
+make diana-deploy-dry-run STAGE=target
+make diana-deploy-dry-run STAGE=controller
 ```
 
-`DEPLOY_SCRIPT` identifies the deployment script or contract.
+The separate `make diana-deploy STAGE=target` or `STAGE=controller`
+requires explicit approval and a live native window. Do not use these
+commands to reproduce the already deployed release.
 
-The command does not include `--broadcast`.
+### Release verification and application integration
 
-Real deployments require a supported testnet, an explicitly selected signer, the appropriate QoreChain authorization window, and confirmation of the intended operations.
+```bash
+make foundry-release-test
+make foundry-release-check
+make foundry-release-live
+make foundry-release-status
+make evidence-check
+make export-abi
+```
 
-Broadcast instructions will be documented alongside the implemented deployment scripts.
+Local consistency checks compare the manifest to compiler artifacts and
+recorded receipts. Historical replay additionally queries the anchored
+Diana EVM and native admission events. These are RPC observations, not
+independently authenticated consensus proofs. Current status is observed
+separately and does not overwrite the release manifest. None of these
+commands signs or broadcasts.
+
+`make export-abi` generates `abi/authorization-v1.json` with chain ID,
+addresses, runtime commitments, deployment blocks, manifest SHA-256 and
+complete compiler ABIs. This ignored, reproducible output is the future
+application integration input. Never import Foundry cache or assume saved
+initial state remains current. Fresh authorization requires current code,
+ownership, key eligibility, policy state and user approval.
 
 ## Supported networks
 
