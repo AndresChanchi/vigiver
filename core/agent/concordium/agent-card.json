@@ -1,0 +1,89 @@
+{
+  "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
+  "name": "Vigiver",
+  "description": "Open-source blockchain security and resilience agent. Investigates public EVM evidence, validates bounded review selections, and supports explicit operator endorsement. Controlled post-quantum intervention is a separate QoreChain Diana workflow. The client is model-independent; no hosted AI or paid analysis service is advertised.",
+  "version": "0.1.0",
+  "provider": {
+    "organization": "Vigiver (open-source project)",
+    "url": "https://github.com/AndresChanchi/vigiver"
+  },
+  "supportedInterfaces": [],
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "extensions": [
+      {
+        "uri": "https://docs.concordium.com/a2a-extensions/concordium-badge/v1",
+        "description": "Concordium CIS-8004 identity; native owner endorsement is separate from model authorship and execution authorization.",
+        "required": false,
+        "params": {
+          "tokenAddress": "ccd:4221332d34e1694168c2a0c0b3fd0f27/cis-2:JyP9V5P222uPJ4GzcxG4u",
+          "owner": {
+            "account": "ccd:4221332d34e1694168c2a0c0b3fd0f27:3a9ZtfSFSGiHYBQG23ZWrNLi6kqpjcJjr49Kbj63utjthDSsLa"
+          },
+          "contracts": {
+            "cis8004": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12802.0",
+            "cis8": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12801.0"
+          },
+          "verify": "Resolve tokenAddress via CIS-8004 agent_of; confirm owner, active status and raw card SHA-256 against metadata_hash.",
+          "verification": {
+            "service": "Concordium Agent Registry",
+            "verifyUrl": "https://agent-registry-mcp.concordium.com/v1/badge-check/JyP9V5P222uPJ4GzcxG4u",
+            "mcp": "https://agent-registry-mcp.concordium.com/mcp",
+            "docs": "https://docs.concordium.com/en/mainnet/technical-reference/agent-registry/concordium-badge.html"
+          }
+        }
+      }
+    ]
+  },
+  "defaultInputModes": [
+    "text/plain",
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "text/plain",
+    "application/json"
+  ],
+  "skills": [
+    {
+      "id": "evm-investigation",
+      "name": "EVM evidence investigation",
+      "description": "Collect and inspect bounded public EVM observations, with explicit limits on effective permissions.",
+      "tags": [
+        "evm",
+        "evidence",
+        "security"
+      ]
+    },
+    {
+      "id": "review-validation",
+      "name": "Evidence-backed review",
+      "description": "Validate bounded review-path decisions against the original investigation; external chat and user-owned inference are supported by the core.",
+      "tags": [
+        "review",
+        "ai",
+        "verification"
+      ]
+    },
+    {
+      "id": "resilience",
+      "name": "Post-quantum resilience review",
+      "description": "Review the controlled Diana reference and its historical protected execution; live integrated intervention and owner endorsement are separate acceptance gates.",
+      "tags": [
+        "pqc",
+        "qorechain",
+        "resilience"
+      ]
+    }
+  ],
+  "services": [],
+  "x402Support": false,
+  "active": true,
+  "registrations": [
+    {
+      "agentId": 1599,
+      "agentRegistry": "ccd:4221332d34e1694168c2a0c0b3fd0f27:12802.0"
+    }
+  ],
+  "documentationUrl": "https://github.com/AndresChanchi/vigiver/blob/develop/docs/CONCORDIUM_ATTRIBUTION.md"
+}

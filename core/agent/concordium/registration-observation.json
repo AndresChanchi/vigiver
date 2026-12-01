@@ -1,0 +1,49 @@
+{
+  "schema": "vigiver-concordium-registration-observation-v1",
+  "observedAt": "2026-12-01T18:24:33.740565+00:00",
+  "source": "https://agent-registry-mcp.concordium.com/mcp",
+  "trust": "hosted-mcp-chain-observation-not-independent-consensus-proof",
+  "mcpProtocol": "2024-11-05",
+  "registry": {
+    "network": "testnet",
+    "network_name": "Concordium TestNet",
+    "cis8004_contract": {
+      "index": 12802,
+      "subindex": 0
+    },
+    "cis8004_module_ref": "0e57473715d1c2a364fa626b8783688db32b7fac9d0e2fc97043da91e1a7d3eb",
+    "cis8004_admin": "3whdieGHx43KKRwQYbC5pAUdmWZ61B7yreNRU9i36MtdCvajR8",
+    "cis8_contract": {
+      "index": 12801,
+      "subindex": 0
+    },
+    "cis8_module_ref": "3236c12fade1b559935906df2e0e43a372234eac5d40599d6e6cb12cdd6b9afd",
+    "supported_standards": [
+      "CIS-0",
+      "CIS-2",
+      "CIS-8004"
+    ],
+    "explorer_base": "https://testnet.ccdscan.io"
+  },
+  "agent": {
+    "network": "testnet",
+    "token_address": "JyP9V5P222uPJ4GzcxG4u",
+    "token_id": "1599",
+    "token_id_u64": 1599,
+    "owner_account": "3a9ZtfSFSGiHYBQG23ZWrNLi6kqpjcJjr49Kbj63utjthDSsLa",
+    "metadata_hash_hex": "b19b4bcb0de1f77653335f5b6668d110785ebb95bb9d74187e1e0a0d9bde9616",
+    "agent_wallet": "3a9ZtfSFSGiHYBQG23ZWrNLi6kqpjcJjr49Kbj63utjthDSsLa",
+    "status": "Active",
+    "registered_at": "2026-12-01T18:11:13.311+00:00"
+  },
+  "networkStatusAfterRead": {
+    "network": "testnet",
+    "node_url": "https://grpc.testnet.concordium.com:20000",
+    "latest_block_height": 51545183,
+    "latest_block_hash": "6af4e115f9cb676732eda98dfb97ee62536a795769d4146a08db13eafc0f8ccc",
+    "indexer_url": "http://127.0.0.1:4400"
+  },
+  "anchorLimitation": "Network status is a separate read, not a proof of the exact agent read block.",
+  "cardSha256": "ac2fb970680e728c10b9edeaebd5c1f2415957bdebb71967261170942ce369b3",
+  "cardAnchored": false
+}
