@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 pragma solidity 0.8.39;
 
-import {Script} from "forge-std/Script.sol";
+import {DianaPreflight} from "../helpers/DianaPreflight.sol";
 
 import {
     ControlledAdministrativeTarget
@@ -17,7 +17,7 @@ import {QorePqcKeyRegistry} from "../../src/cryptography/qorechain/QorePqcKeyReg
 /// @notice Reproducible, explicitly staged Diana deployment.
 /// @dev Each entry point prepares exactly one creation transaction.
 ///      Ownership migration is deliberately excluded.
-contract DeployVigiver is Script {
+contract DeployVigiver is DianaPreflight {
     /*//////////////////////////////////////////////////////////////
                                  ERRORS
     //////////////////////////////////////////////////////////////*/
@@ -43,7 +43,7 @@ contract DeployVigiver is Script {
         address authority,
         bytes32 expectedAuthorityKeyHash,
         uint256 initialParameter
-    ) external returns (ControlledAdministrativeTarget target) {
+    ) public returns (ControlledAdministrativeTarget target) {
         _validateConfiguration(deployer, authority, expectedAuthorityKeyHash);
 
         vm.broadcast(deployer);
@@ -63,7 +63,7 @@ contract DeployVigiver is Script {
         bytes32 expectedAuthorityKeyHash,
         address targetAddress,
         uint256 initialParameter
-    ) external returns (ProtectedAuthorizationController controller) {
+    ) public returns (ProtectedAuthorizationController controller) {
         _validateConfiguration(deployer, authority, expectedAuthorityKeyHash);
 
         ControlledAdministrativeTarget target = ControlledAdministrativeTarget(targetAddress);
@@ -85,6 +85,78 @@ contract DeployVigiver is Script {
     }
 
     /*//////////////////////////////////////////////////////////////
+                           DIANA REMOTE DEPLOYMENT
+    //////////////////////////////////////////////////////////////*/
+
+    /// @notice Prepare target creation using actual Diana RPC state.
+    function runTargetDiana(
+        address deployer,
+        address authority,
+        bytes32 expectedAuthorityKeyHash,
+        uint256 initialParameter
+    ) external returns (ControlledAdministrativeTarget target) {
+        _prepareDiana(deployer, authority, expectedAuthorityKeyHash);
+
+        bytes memory remoteRuntime = _remoteCreation(
+            deployer,
+            abi.encodePacked(
+                type(ControlledAdministrativeTarget).creationCode,
+                abi.encode(deployer, initialParameter)
+            )
+        );
+
+        target = runTarget(deployer, authority, expectedAuthorityKeyHash, initialParameter);
+
+        _requireMatchingRuntime(address(target), remoteRuntime);
+
+        vm.clearMockedCalls();
+    }
+
+    /// @notice Prepare controller creation using actual Diana RPC state.
+    function runControllerDiana(
+        address deployer,
+        address authority,
+        bytes32 expectedAuthorityKeyHash,
+        address targetAddress,
+        uint256 initialParameter
+    ) external returns (ProtectedAuthorizationController controller) {
+        _prepareDiana(deployer, authority, expectedAuthorityKeyHash);
+
+        _validateTarget(ControlledAdministrativeTarget(targetAddress), deployer, initialParameter);
+
+        bytes memory remoteRuntime = _remoteCreation(
+            deployer,
+            abi.encodePacked(
+                type(ProtectedAuthorizationController).creationCode,
+                abi.encode(
+                    authority,
+                    targetAddress,
+                    keccak256(type(ControlledAdministrativeTarget).runtimeCode)
+                )
+            )
+        );
+
+        controller = runController(
+            deployer, authority, expectedAuthorityKeyHash, targetAddress, initialParameter
+        );
+
+        _requireMatchingRuntime(address(controller), remoteRuntime);
+
+        vm.clearMockedCalls();
+    }
+
+    function _prepareDiana(address deployer, address authority, bytes32 expectedAuthorityKeyHash)
+        private
+    {
+        _validateInputs(deployer, authority, expectedAuthorityKeyHash);
+
+        _replayKeyStatus(deployer, deployer);
+        _replayKeyStatus(deployer, authority);
+
+        _validateConfiguration(deployer, authority, expectedAuthorityKeyHash);
+    }
+
+    /*//////////////////////////////////////////////////////////////
                              CONFIGURATION
     //////////////////////////////////////////////////////////////*/
 
@@ -93,6 +165,17 @@ contract DeployVigiver is Script {
         address authority,
         bytes32 expectedAuthorityKeyHash
     ) private view {
+        _validateInputs(deployer, authority, expectedAuthorityKeyHash);
+
+        QorePqcKeyRegistry.requireEligibleKey(deployer);
+
+        QorePqcKeyRegistry.requireMatchingKey(authority, expectedAuthorityKeyHash);
+    }
+
+    function _validateInputs(address deployer, address authority, bytes32 expectedAuthorityKeyHash)
+        private
+        view
+    {
         if (block.chainid != DIANA_CHAIN_ID) {
             revert UnsupportedNetwork();
         }
@@ -103,10 +186,6 @@ contract DeployVigiver is Script {
         ) {
             revert InvalidConfiguration();
         }
-
-        QorePqcKeyRegistry.requireEligibleKey(deployer);
-
-        QorePqcKeyRegistry.requireMatchingKey(authority, expectedAuthorityKeyHash);
     }
 
     /*//////////////////////////////////////////////////////////////

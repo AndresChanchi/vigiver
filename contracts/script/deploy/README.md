@@ -53,8 +53,9 @@ before accepting a deployment.
 
 A controller deployment alone does not protect its target.
 
-The browser signer and native window integration must be
-validated independently on Diana.
+Native admission requires an explicitly opened PQC window.
+The EVM transaction is signed through an encrypted Foundry keystore.
+Live broadcast remains subject to independent verification.
 
 ## Local verification
 
@@ -74,3 +75,118 @@ arguments, transaction hashes, block anchors, runtime commitments
 and independently observed postconditions.
 
 Never publish signing credentials or unused live authorizations.
+
+
+## Diana execution adapter
+
+Foundry's standard local EVM does not implement QoreChain's
+native PQC precompiles.
+
+DianaPreflight queries the real node through vm.rpc using
+eth_call at the local fork's block. Account-specific responses
+are replayed through vm.mockCall exclusively during local
+script execution.
+
+The existing production key registry validates the returned
+ABI encoding, algorithm, registration, possession and key
+commitment without modification.
+
+The remote node also executes the exact contract creation
+bytecode. The script compares the resulting runtime against
+the original locally executed constructor.
+
+The adapter is never deployed.
+
+### Diana entry points
+
+- runTargetDiana(address,address,bytes32,uint256)
+- runControllerDiana(address,address,bytes32,address,uint256)
+
+Each entry point prepares exactly one creation transaction.
+
+### Foundry execution modes
+
+The administrative target supports conventional script
+execution and secondary local transaction simulation.
+
+The protected controller requires adaptation because its
+constructor invokes a QoreChain native precompile.
+
+The --skip-simulation option skips secondary local transaction
+simulation, not initial Solidity script execution.
+
+With an unfixed transaction gas limit, Foundry can estimate
+gas through the real RPC during broadcast.
+
+A skipped-simulation dry run may report a zero or unset gas
+limit. This does not establish that remote gas estimation
+has already succeeded.
+
+### Native authorization window
+
+Open the window before final script execution because the
+native opening transaction advances the account sequence.
+
+Use an explicitly selected account, a bounded spending cap,
+one transaction per deployment stage, and no recipient
+restriction for contract creation.
+
+Validate the available budget against the transaction gas
+estimate and maximum fee.
+
+Never automatically retry an ambiguous broadcast.
+
+### Generated artifacts
+
+Foundry persists dry-run transactions under:
+
+    broadcast/DeployVigiver.s.sol/9800/dry-run/
+
+The target entry point produces:
+
+    runTargetDiana-latest.json
+
+A dry-run transaction has no confirmed transaction hash or
+mined receipt. Its predicted contract address is not an
+accepted deployment address.
+
+Broadcast artifacts must be reconciled with the real chain
+before recording a versioned deployment manifest.
+
+Never commit sensitive Foundry cache artifacts.
+
+### Validation observations
+
+Using Foundry 1.10.0 and Solidity 0.8.39:
+
+- Original deployment tests: 11 passed.
+- Diana adapter tests: 11 passed.
+- Target script dry run: successful.
+- Target script with skipped secondary simulation: successful.
+- Target remote/local runtime comparison: successful.
+- Target runtime length: 559 bytes.
+- Target runtime Keccak-256:
+  0x5f5cd75efc0493156df1f4e58189f1471b877a78c64703d02173c2b869a9bd2b
+- Foundry classified the prepared transaction as CREATE
+  with exactArtifactMatch enabled.
+- Live adapter-based broadcasts: not yet verified.
+
+### Trust boundaries
+
+Remote RPC observations are not independently authenticated
+consensus proofs.
+
+Local replay cannot guarantee that external state remains
+unchanged before transaction inclusion.
+
+Runtime equality alone does not establish storage state.
+Verify receipts, immutable configuration, owner, policy
+state and key commitments independently after mining.
+
+Production contracts and constructor validation remain intact.
+
+### References
+
+https://github.com/qorechain/qorechain-asset-kit
+
+https://github.com/foundry-rs/foundry/tree/083e22994195d6a7e3ad3104d0b57f478c9b9062/crates/script/src
