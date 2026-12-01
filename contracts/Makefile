@@ -227,3 +227,27 @@ diana-deploy-dry-run: ## Prepare a new Diana creation (STAGE=target|controller)
 
 diana-deploy: ## Submit one explicitly approved Diana creation (STAGE=target|controller)
 	FORGE="$(FORGE)" CAST="$(CAST)" python3 script/deploy/diana-deploy.py broadcast "$(STAGE)"
+
+# =============================================================================
+# Recorded Foundry release and generated application ABI
+# =============================================================================
+
+.PHONY: foundry-release-test foundry-release-capture foundry-release-check         foundry-release-live foundry-release-status export-abi
+
+foundry-release-test: ## Test recorded release evidence validation
+	python3 -m unittest discover -s script/verification -p 'test_foundry_release.py' -v
+
+foundry-release-capture: build ## Capture the recorded release once (requires original broadcast artifacts)
+	FORGE="$(FORGE)" CAST="$(CAST)" python3 script/verification/verify-foundry-release.py capture
+
+foundry-release-check: build foundry-release-test ## Check saved release against compiled artifacts
+	FORGE="$(FORGE)" CAST="$(CAST)" python3 script/verification/verify-foundry-release.py check
+
+foundry-release-live: build ## Reproduce recorded creation and admission evidence via RPC
+	FORGE="$(FORGE)" CAST="$(CAST)" python3 script/verification/verify-foundry-release.py live
+
+foundry-release-status: build ## Observe current contract state at one block
+	FORGE="$(FORGE)" CAST="$(CAST)" python3 script/verification/verify-foundry-release.py status
+
+export-abi: foundry-release-check ## Generate public ABI and deployment coordinates
+	FORGE="$(FORGE)" CAST="$(CAST)" python3 script/verification/verify-foundry-release.py export
