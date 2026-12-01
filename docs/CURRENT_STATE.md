@@ -212,3 +212,18 @@ authenticated consensus. No owner key was accessed, no production signature
 was made, and no transaction was submitted in this preflight. Agent Card
 anchoring, finalized receipt, proposal attribution and browser acceptance
 remain separate gates. See [administrator tooling](../tools/concordium-admin/README.md).
+
+## Finalized Concordium identity anchor — 2026-12-01
+
+The owner authorized a single `CIS-8004.setAgentURI` update for token 1599.
+The direct node reported finalized successful transaction `d80b79a9bfe421a86469f5b3eda0bc8a8beeae45b643ba1e6b90e66132f487e8`
+in block `cbb9e00ddbb446badedbeeb5c79fe07936d910a9eb52c259bc5a23b11a5120c5`.
+The update consumed 2128 NRG, cost 17688965 microCCD and transferred zero
+CCD to the contract. The post-state was observed at finalized block
+`5f8315abb6c17cc8519302321fa9d8af2371b60cf0cf8b016850a27d205e31ab`.
+The active owner, URI and metadata SHA-256 matched the reviewed card.
+The hosted MCP check also reported HTTP 200, 3407 bytes and match=true.
+See the [recorded observation](../core/agent/concordium/anchor-observation.json).
+These are developer-reported node/service observations, not independent
+consensus authentication or a proposal signature. Do not repeat the anchor.
+Product identity and proposal endorsement integration remain separate.

@@ -1,9 +1,9 @@
 # Concordium owner endorsement v1
 
-Status: specification, unsigned message preparation and directly observed
-native testnet registration (token 1599). The administrator preflight passed
-on 2026-12-01. Agent Card anchoring, actual owner endorsement, credential
-verification for a signed proposal and live browser acceptance remain open.
+Status: native testnet registration and finalized Agent Card anchoring
+(token 1599) were observed on 2026-12-01. See the [anchor observation](../core/agent/concordium/anchor-observation.json).
+Actual proposal endorsement, credential verification for a signed proposal
+and live browser acceptance remain open.
 
 The MVP of both hackathons uses external chat or user-owned inference. x402,
 custom faucets, bridges and account abstraction are deferred. The same product

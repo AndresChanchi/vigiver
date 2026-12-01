@@ -1,0 +1,73 @@
+{
+  "schema": "vigiver-concordium-anchor-observation-v1",
+  "observedDate": "2026-12-01",
+  "provenance": "Developer-supplied administrator status, direct TLS registry observation and hosted MCP verification; transcribed from successful terminal reports. Not independent consensus authentication.",
+  "network": "testnet",
+  "genesis": "4221332d34e1694168c2a0c0b3fd0f273809612cb13d000d5c2e00e85f50f796",
+  "registry": {
+    "index": 12802,
+    "subindex": 0
+  },
+  "module": "0e57473715d1c2a364fa626b8783688db32b7fac9d0e2fc97043da91e1a7d3eb",
+  "moduleSchemaSha256": "652dfa6ce2ad6541cc2fd868c24c55f9c5ac009c3970dff39375ffe30dd0aed8",
+  "owner": "3a9ZtfSFSGiHYBQG23ZWrNLi6kqpjcJjr49Kbj63utjthDSsLa",
+  "tokenId": "1599",
+  "tokenAddress": "JyP9V5P222uPJ4GzcxG4u",
+  "card": {
+    "revision": "b0e492976c52825ca7e60f2502416cff0c3ac08b",
+    "uri": "https://raw.githubusercontent.com/AndresChanchi/vigiver/b0e492976c52825ca7e60f2502416cff0c3ac08b/core/agent/concordium/agent-card.json",
+    "sha256": "ac2fb970680e728c10b9edeaebd5c1f2415957bdebb71967261170942ce369b3",
+    "byteLength": 3407
+  },
+  "transaction": {
+    "hash": "d80b79a9bfe421a86469f5b3eda0bc8a8beeae45b643ba1e6b90e66132f487e8",
+    "status": "finalized",
+    "block": "cbb9e00ddbb446badedbeeb5c79fe07936d910a9eb52c259bc5a23b11a5120c5",
+    "index": "0",
+    "sender": "3a9ZtfSFSGiHYBQG23ZWrNLi6kqpjcJjr49Kbj63utjthDSsLa",
+    "transactionType": "update",
+    "energyCost": "2128",
+    "costMicroCCD": "17688965",
+    "update": {
+      "tag": "Updated",
+      "contractVersion": 1,
+      "contract": {
+        "index": 12802,
+        "subindex": 0
+      },
+      "instigator": "3a9ZtfSFSGiHYBQG23ZWrNLi6kqpjcJjr49Kbj63utjthDSsLa",
+      "amountMicroCCD": "0",
+      "receiveName": "CIS-8004.setAgentURI",
+      "messageHex": "083f06000000000000018600000068747470733a2f2f7261772e67697468756275736572636f6e74656e742e636f6d2f416e647265734368616e6368692f766967697665722f623065343932393736633532383235636137653630663235303234313663666630633361633038622f636f72652f6167656e742f636f6e636f726469756d2f6167656e742d636172642e6a736f6e01ac2fb970680e728c10b9edeaebd5c1f2415957bdebb71967261170942ce369b3",
+      "eventsHex": [
+        "f1083f06000000000000018600000068747470733a2f2f7261772e67697468756275736572636f6e74656e742e636f6d2f416e647265734368616e6368692f766967697665722f623065343932393736633532383235636137653630663235303234313663666630633361633038622f636f72652f6167656e742f636f6e636f726469756d2f6167656e742d636172642e6a736f6e01ac2fb970680e728c10b9edeaebd5c1f2415957bdebb71967261170942ce369b311e6d533a2010000"
+      ]
+    }
+  },
+  "before": {
+    "block": "d29d3b9260bc285afdd72399a7180e02cd5f1b9a640e5fbed26dfbb94394ebbd",
+    "uri": null,
+    "metadataHash": "b19b4bcb0de1f77653335f5b6668d110785ebb95bb9d74187e1e0a0d9bde9616",
+    "nonce": "2",
+    "simulation": "success"
+  },
+  "after": {
+    "block": "5f8315abb6c17cc8519302321fa9d8af2371b60cf0cf8b016850a27d205e31ab",
+    "owner": "3a9ZtfSFSGiHYBQG23ZWrNLi6kqpjcJjr49Kbj63utjthDSsLa",
+    "agentWallet": "3a9ZtfSFSGiHYBQG23ZWrNLi6kqpjcJjr49Kbj63utjthDSsLa",
+    "status": "Active",
+    "registeredAt": "2026-12-01T18:11:13.311+00:00",
+    "uri": "https://raw.githubusercontent.com/AndresChanchi/vigiver/b0e492976c52825ca7e60f2502416cff0c3ac08b/core/agent/concordium/agent-card.json",
+    "metadataHash": "ac2fb970680e728c10b9edeaebd5c1f2415957bdebb71967261170942ce369b3",
+    "returnValueHex": "01083f0600000000000052a87a61bb140e7dc672bb3a4204dad0d82f9dac8382d4d1c84dd44c3eb266d3018600000068747470733a2f2f7261772e67697468756275736572636f6e74656e742e636f6d2f416e647265734368616e6368692f766967697665722f623065343932393736633532383235636137653630663235303234313663666630633361633038622f636f72652f6167656e742f636f6e636f726469756d2f6167656e742d636172642e6a736f6e01ac2fb970680e728c10b9edeaebd5c1f2415957bdebb71967261170942ce369b3000152a87a61bb140e7dc672bb3a4204dad0d82f9dac8382d4d1c84dd44c3eb266d3001fbbcd32a2010000000000000000",
+    "returnValueSha256": "fd763ec3569567dce1a73d17c39fe50034ea9419b5a48257c6f384f7a976fa64"
+  },
+  "hostedMcp": {
+    "httpStatus": 200,
+    "byteLength": 3407,
+    "sha256": "ac2fb970680e728c10b9edeaebd5c1f2415957bdebb71967261170942ce369b3",
+    "match": true
+  },
+  "proposalSignatureVerified": false,
+  "executionAuthorized": false
+}

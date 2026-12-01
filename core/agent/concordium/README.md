@@ -18,14 +18,21 @@ raw response before building `setAgentURI`. A later Irys release may distribute
 the same bytes; changing the anchored URI/card requires a separate owner-approved
 update. The card is not a proposal signature and grants no execution authority.
 
-From repository root (no push is automated):
+The Agent Card was anchored on 2026-12-01. See
+[anchor-observation.json](anchor-observation.json) for the finalized receipt,
+contract event, direct post-state and hosted card verification. Do not repeat
+`--prepare-update` or `--anchor` for the completed operation.
 
-    python3 core/agent/concordium/prepare-agent-card.py --prepare-update
+Read-only current verification from repository root:
+
+    mise exec node@26.14.0 -- python3 tools/concordium-admin/admin.py --status
+    mise exec node@26.14.0 -- python3 tools/concordium-admin/admin.py --verify-direct
     python3 core/agent/concordium/prepare-agent-card.py --verify
 
-The first command reads chain observations and prepares an unsigned payload.
-Do not submit until the owner, testnet registry, exact URI and hash are reviewed.
-The second command is for after an explicitly approved wallet transaction.
+The status command uses the original local journal; it is not needed to read
+current identity. For WSL DNS failure an operator may explicitly set the
+current verified IPv4 using VIGIVER_CONCORDIUM_RPC_IP; TLS remains mandatory.
+The historical observation is not a fresh authorization or proposal proof.
 
 References:
 - https://docs.concordium.com/en/mainnet/technical-reference/agent-registry/agent-card.html

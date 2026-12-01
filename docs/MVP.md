@@ -12,7 +12,7 @@ project-operated backend. A local development HTTP server is not a backend.
 | External existing contract | USDC, WETH, or Uniswap V3 Factory on Arbitrum Sepolia; show observed control signals, not proof of effective permissions. |
 | Controlled protection | Diana reference target, migrated to the immutable PQ controller; show the confirmed parameter 10 -> 11 operation and the simulated rejection of replay. |
 | New intervention | Independent Foundry-deployed Diana instance; fresh state, reviewed migration and operation, explicit QoreX authorization, receipt and postcondition verification. Not yet integrated. |
-| Agent attribution | Native CIS-8004 token 1599 registered and directly observed; Agent Card anchor and separately verified proposal signature remain pending. |
+| Agent attribution | Native CIS-8004 token 1599 registered; immutable Agent Card anchored and verified after finalization. Integrated current identity and separately verified proposal signature remain pending. |
 
 Do not present the historical Diana transaction as a new action, or an
 external Arbitrum investigation as cross-chain PQ protection. No general
