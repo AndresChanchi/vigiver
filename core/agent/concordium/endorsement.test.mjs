@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {IDENTITY} from './identity.mjs';
+import {prepareReviewEndorsement,createSignedEndorsement,verifySignedEndorsement} from './endorsement.mjs';
+const hash=s=>'0x'+createHash('sha256').update(s).digest('hex');
+const identity=()=>({schema:'vigiver-concordium-current-identity-v1',source:'node-reported-finalized-state',network:IDENTITY.network,genesis:IDENTITY.genesis,module:IDENTITY.module,registry:{index:IDENTITY.registryIndex,subindex:IDENTITY.registrySubindex},tokenId:IDENTITY.tokenId,owner:IDENTITY.owner,cardSha256:IDENTITY.cardSha256,uri:IDENTITY.uri,status:'Active',block:'ab'.repeat(32),observedAt:'2026-12-01T23:18:16.772Z'});
+const review=()=>({report:{objective:{target:'diana-reference'},proposal:{executionAuthorized:false}},reportSha256:'0x'+'bc'.repeat(32)});
+// Test double for the existing trusted prepareOwnerEndorsement boundary. The
+// actual reconstruction is independently covered by owner-endorsement.test.ts.
+async function prepare(r,_reader,id,origin){const payload={purpose:'review-endorsement-only',executionAuthorized:false,review:r,identity:id,origin};const message=JSON.stringify(payload);return {payload,message,messageSha256:hash(message),executionAuthorized:false};}
+const signature={'0':{'0':'ab'.repeat(64)}};
+function deps(){let reads=0;const d={readCurrent:async()=>{reads++;return identity();},client:{getAccountInfo:async(address,block)=>{assert.equal(address,IDENTITY.owner);assert.equal(block,identity().block);return {accountAddress:IDENTITY.owner};}},sdk:{AccountAddress:{fromBase58:v=>v,toBase58:v=>v},BlockHash:{fromHexString:v=>v},verifyMessageSignature:async(_message,sig,account)=>{assert.equal(account.accountAddress,IDENTITY.owner);return sig[0][0]===signature[0][0];}},reader:async()=>{},prepare};return {d,count:()=>reads};}
+async function bundle(){return createSignedEndorsement(await prepareReviewEndorsement({review:review(),origin:'deterministic-reference',identity:identity(),prepare}),signature);}
+test('current identity and exact reconstructed review verify at the same block',async()=>{const {d,count}=deps();const result=await verifySignedEndorsement(await bundle(),d);assert.equal(count(),1);assert.equal(result.block,identity().block);assert.equal(result.proposalSignatureVerified,true);assert.equal(result.executionAuthorized,false);assert.equal(result.modelAuthorshipVerified,false);});
+test('rejects wrong genesis, registry, owner, card, status and block',async()=>{for(const patch of [{genesis:'00'.repeat(32)},{registry:{index:'1',subindex:'0'}},{owner:'wrong'},{cardSha256:'00'.repeat(32)},{status:'Revoked'},{block:'latest'}]){const {d}=deps();d.readCurrent=async()=>({...identity(),...patch});await assert.rejects(verifySignedEndorsement(await bundle(),d),/current identity/);}});
+test('rejects changed review, message, hash or declared origin',async()=>{for(const mutate of [v=>v.review.report.objective.target='usdc',v=>v.message+=' ',v=>v.messageSha256='0x'+'00'.repeat(32),v=>v.declaredReviewOrigin='external-chat']){const b=await bundle();mutate(b);await assert.rejects(verifySignedEndorsement(b,deps().d),/exact reconstructed message/);}});
+test('rejects altered, malformed and empty signatures',async()=>{for(const sig of [{'0':{'0':'cd'.repeat(64)}},{'00':{'0':'ab'.repeat(64)}},{'0':{'256':'ab'.repeat(64)}},{'0':{'0':'ab'}},{'0':{}},{}]){const b=await bundle();b.signature=sig;await assert.rejects(verifySignedEndorsement(b,deps().d));}});
+test('rejects wrong account returned at finalized anchor',async()=>{const {d}=deps();d.client.getAccountInfo=async()=>({accountAddress:'other'});await assert.rejects(verifySignedEndorsement(await bundle(),d),/account address/);});
+test('fails closed when SDK signature or current state unavailable',async()=>{const b=await bundle();const {d}=deps();d.sdk.verifyMessageSignature=async()=>false;await assert.rejects(verifySignedEndorsement(b,d),/credentials\/signature/);d.readCurrent=async()=>{throw Error('RPC unavailable');};await assert.rejects(verifySignedEndorsement(b,d),/RPC unavailable/);});
+test('rejects extra envelope properties and unsupported provenance',async()=>{const b=await bundle();await assert.rejects(verifySignedEndorsement({...b,executionAuthorized:true},deps().d),/bundle schema/);await assert.rejects(verifySignedEndorsement({...b,declaredReviewOrigin:'verified-ai'},deps().d),/declared origin/);});

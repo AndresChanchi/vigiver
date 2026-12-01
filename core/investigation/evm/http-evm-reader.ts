@@ -17,8 +17,22 @@ function classifyRpcError(code:number,message:string):RpcErrorCategory {
 }
 /** Diagnostics deliberately exclude endpoint URLs, provider messages and data. */
 export class EvmReadError extends Error {
-    constructor(readonly kind: EvmReadErrorKind, readonly status?: number, readonly rpcCode?: number, readonly rpcCategory?: RpcErrorCategory) {
+    declare readonly kind: EvmReadErrorKind;
+    declare readonly status?: number;
+    declare readonly rpcCode?: number;
+    declare readonly rpcCategory?: RpcErrorCategory;
+
+    constructor(
+        kind: EvmReadErrorKind,
+        status?: number,
+        rpcCode?: number,
+        rpcCategory?: RpcErrorCategory
+    ) {
         super(`EVM read failed: ${kind}`);
+        this.kind = kind;
+        this.status = status;
+        this.rpcCode = rpcCode;
+        this.rpcCategory = rpcCategory;
         this.name = "EvmReadError";
     }
 }

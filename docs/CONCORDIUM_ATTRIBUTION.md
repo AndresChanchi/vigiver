@@ -2,8 +2,10 @@
 
 Status: native testnet registration and finalized Agent Card anchoring
 (token 1599) were observed on 2026-12-01. See the [anchor observation](../core/agent/concordium/anchor-observation.json).
-Actual proposal endorsement, credential verification for a signed proposal
-and live browser acceptance remain open.
+The portable identity reader passed direct node acceptance on 2026-12-01.
+The local owner-endorsement adapter is implemented in this slice; actual
+message signing and credential verification require the live acceptance gate.
+Browser transport and UI integration remain open.
 
 The MVP of both hackathons uses external chat or user-owned inference. x402,
 custom faucets, bridges and account abstraction are deferred. The same product
@@ -19,7 +21,9 @@ proof of AI authorship, human identity attributes, effective EVM permissions,
 or permission to execute. No permanent agent key in the client. Unendorsed
 review remains usable and explicitly unattributed. No CIS-8 requirement for
 native owner endorsement. Testnet registry (12802,0) was observed via the
-hosted MCP service; independently confirm the actual instance and state.
+hosted MCP service and the direct official TLS node. Current verification
+re-reads the finalized registry and exact card; it is not an independent
+consensus proof.
 
 ## Message framing and validation
 
@@ -35,7 +39,7 @@ The signature is a native Concordium account message signature (not an EVM
 transaction signature or QoreX ML-DSA-87 authorization). Use the official SDK
 rather than inventing framing or ignoring credential thresholds.
 
-## Required live verification gates (not implemented by this commit)
+## Live verification gates
 
 1. Resolve the CIS-8004 testnet record; verify contract/module, exact token,
    active state and owner. Fetch the exact Agent Card bytes, recompute SHA-256
@@ -70,3 +74,16 @@ read-only probe uses the existing administrative dependency installation.
 The output explicitly marks proposal signature verification and execution
 authorization false. The browser adapter and signed proposal verification
 remain separate acceptance gates; the core does not import the keystore.
+
+## Local owner endorsement
+
+The local adapter uses the existing `prepareOwnerEndorsement` reconstruction and
+portable identity reader. It signs only an explicitly reviewed public review,
+not a transaction, and verifies the message using current account credentials
+at the same node-reported finalized block as the registry observation.
+The saved signed bundle is portable; verification reconstructs the review and
+message instead of trusting imported claims. Declared origin is not proof of
+model authorship. A current verified signature does not prove signing time.
+No account secret or GnuPG code enters the product core. Local signing supports
+saved evidence only; fresh evidence and browser wallet acceptance are separate.
+See [Concordium commands](../core/agent/concordium/README.md).

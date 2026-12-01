@@ -2,7 +2,13 @@
 import {createHttpEvmStorageReader,EvmReadError,type EvmStorageReadPort} from "./http-evm-reader.ts";
 import {observeRpcReads,type RpcEvent} from "./rpc-observability.ts";
 export class RpcOperationBudgetError extends Error {
-    constructor(readonly kind:"deadline"|"request-budget"){super(`RPC operation stopped: ${kind}`);this.name="RpcOperationBudgetError";}
+    declare readonly kind: "deadline" | "request-budget";
+
+    constructor(kind: "deadline" | "request-budget") {
+        super(`RPC operation stopped: ${kind}`);
+        this.kind = kind;
+        this.name = "RpcOperationBudgetError";
+    }
 }
 export interface RpcOperationSummary {readonly event:"operation-summary";readonly provider:string;readonly requests:number;readonly attempts:number;readonly retries:number;readonly elapsedMs:number;readonly outcome:"passed"|"failed";readonly budgetFailure:"deadline"|"request-budget"|null;}
 /** Bound actual fetch attempts, including retries; cancellation is operation-scoped.

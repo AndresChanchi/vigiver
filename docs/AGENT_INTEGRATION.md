@@ -57,8 +57,9 @@ must explicitly permit the selected origin; do not broadly expose it.
 Concordium CIS-8004 provides a registered agent identity; the live testnet
 probe returned registry (12802,0), CIS-8 (12801,0), and MCP protocol
 2024-11-05. Record these as service observations, not independent proofs.
-Registration, metadata hash verification and proposal signature binding
-remain separate work. An AI provider or external chat must not claim it
+Registration and immutable metadata hash verification have passed direct
+node acceptance. Proposal signature binding and browser acceptance remain
+separate gates. An AI provider or external chat must not claim it
 controls Vigiver's registered identity. An operator signature must be labeled
 operator-backed attribution, not autonomous model authorship. Do not embed a
 shared agent signing secret in a static site. Concordium attribution cannot

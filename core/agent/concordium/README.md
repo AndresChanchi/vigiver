@@ -57,3 +57,25 @@ The verifier is restricted to the anchored Vigiver identity; a change to its
 owner, URI, hash, module or schema requires review rather than silent acceptance.
 Node-reported finalization is not independently authenticated consensus.
 Browser transport and actual proposal signature verification remain separate.
+
+## Local public review endorsement
+
+From the repository root, use an existing saved review envelope (or the
+connected-model/external-chat CLI output over saved evidence). The local
+adapter reconstructs it with the trusted saved evidence reader. The selected
+origin is a declaration, not verified provenance. Example (reference planner,
+not AI):
+
+```bash
+bun core/agent/review-session.cli.ts --saved diana-reference > /tmp/vigiver-review.json
+mise exec node@26.14.0 -- node tools/concordium-admin/endorsement-probe.mjs --sign /tmp/vigiver-review.json deterministic-reference /tmp/vigiver-endorsement.json
+mise exec node@26.14.0 -- node tools/concordium-admin/endorsement-probe.mjs --verify /tmp/vigiver-endorsement.json
+```
+
+Use a new output path. Explicitly select the official endpoint IPv4 only if
+needed and confirmed; use `GPG_TTY` for local pinentry. Review the full public
+message before `ENDORSE 1599`. The existing encrypted keystore is opened
+only for signing. Verification requires no keystore, reconstructs the exact
+message and verifies account credentials at the current finalized registry
+block. No transaction construction or broadcast. This is a local acceptance
+path, not a browser wallet or an integrated intervention.

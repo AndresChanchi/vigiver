@@ -122,10 +122,10 @@ permission analysis is not a prerequisite for the controlled Diana demo.
 - [ ] Prevent untrusted external content from overriding policy.
 - [x] Register native CIS-8004 token 1599 and verify its unanchored state directly on Concordium testnet.
 - [x] Anchor the immutable Agent Card through owner approval; record finalized receipt, direct post-state and public-byte verification.
-- [ ] Integrate current registry and card verification into the portable product core and validate browser transport.
+- [x] Integrate current registry and card verification into the portable core; direct node acceptance passed on 2026-12-01.
+- [ ] Validate browser gRPC-web transport and integrate the identity reader into the product.
 - [x] Validate administrator read-only preflight, official schema decoding and observed regression fixture.
-- [ ] Anchor the immutable Agent Card and verify the finalized transaction and registry postconditions.
-- [ ] Establish verifiable proposal attribution.
+- [ ] Establish verifiable proposal attribution: local owner endorsement and current credential verification, then browser acceptance.
 
 **Completion:** An identifiable agent investigates a real target
 and prepares an evidence-backed proposal without unrestricted

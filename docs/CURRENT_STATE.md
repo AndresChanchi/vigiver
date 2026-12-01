@@ -227,3 +227,16 @@ See the [recorded observation](../core/agent/concordium/anchor-observation.json)
 These are developer-reported node/service observations, not independent
 consensus authentication or a proposal signature. Do not repeat the anchor.
 Product identity and proposal endorsement integration remain separate.
+
+## Portable Concordium identity acceptance — 2026-12-01
+
+Commit c4faebbc52e4136c2f64db1bca64c585bacee436 introduced the portable
+identity reader. Seven tests passed, including the exact committed card.
+The developer reported a successful direct TLS node read at finalized block
+`40130b2e87069a5c62014e6a5983facb873aa3577f72e51d71c311c5c96d3c13`
+(2026-12-01T23:18:16.772Z). The returned AgentView SHA-256 was
+`fd763ec3569567dce1a73d17c39fe50034ea9419b5a48257c6f384f7a976fa64`.
+The active native token, pinned module/schema, owner, anchored card hash and
+public bytes matched. This is a developer-reported node observation, not
+independent consensus authentication. No proposal signature or execution
+authorization was established by that read.
