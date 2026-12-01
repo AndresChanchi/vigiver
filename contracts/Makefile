@@ -209,3 +209,21 @@ context: ## Report repository state, evidence and development roadmap
 
 context-live: ## Report context and query historical RPC state
 	python3 script/verification/report-authorization-v1.py --context --live
+
+# =============================================================================
+# Explicit staged Diana deployment
+# =============================================================================
+
+.PHONY: deployment-test deployment-tool-test diana-deploy-dry-run diana-deploy
+
+deployment-test: ## Test Solidity deployment stages and Diana adapter
+	$(FORGE) test --match-path 'test/unit/deployment/**' -vv
+
+deployment-tool-test: ## Test local deployment admission controls
+	python3 -m unittest discover -s script/verification -p 'test_diana_deploy.py' -v
+
+diana-deploy-dry-run: ## Prepare a new Diana creation (STAGE=target|controller)
+	FORGE="$(FORGE)" CAST="$(CAST)" python3 script/deploy/diana-deploy.py dry-run "$(STAGE)"
+
+diana-deploy: ## Submit one explicitly approved Diana creation (STAGE=target|controller)
+	FORGE="$(FORGE)" CAST="$(CAST)" python3 script/deploy/diana-deploy.py broadcast "$(STAGE)"
