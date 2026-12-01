@@ -12,7 +12,8 @@ If the local checkout is unknown, ask the developer to run from the repository r
 make -C contracts context
 ```
 
-For historical and latest RPC observations (separately labelled):
+For current RPC state of the active Foundry deployment followed by separate
+historical-reference reproduction (separately labelled):
 
 ```bash
 make -C contracts context-live
@@ -26,6 +27,11 @@ make -C contracts check
 make -C contracts deep
 bun test core/authorization/authorization-v1.test.ts
 ```
+
+The context commands include the independent Foundry release; its manifest
+is the integration source for new-instance work. Historical RPC state is
+never the current state of that release. Use `make -C contracts
+foundry-release-status` when only the active instance is needed.
 
 Use Git HEAD, actual source and evidence. Never repeat a completed transaction for historical evidence. If RPC history is unavailable, preserve the original observation and disclose the blocker. Verify newer state before proposing actions.
 

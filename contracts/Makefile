@@ -204,10 +204,17 @@ evidence-check: ## Validate persisted Authorization v1 evidence
 evidence-live: ## Reproduce historical Diana authorization evidence
 	python3 script/verification/report-authorization-v1.py --live
 
-context: ## Report repository state, evidence and development roadmap
+context: ## Report active Foundry release, historical evidence and roadmap
+	@printf '\n=== ACTIVE MVP FOUNDRY RELEASE (recorded deployment) ===\n'
+	$(MAKE) foundry-release-check
+	@cat deployments/diana/authorization-v1-foundry.json
 	python3 script/verification/report-authorization-v1.py --context
 
-context-live: ## Report context and query historical RPC state
+context-live: ## Observe active Foundry state, then reproduce historical reference
+	@printf '\n=== ACTIVE MVP FOUNDRY RELEASE (fresh RPC state) ===\n'
+	$(MAKE) foundry-release-status
+	@cat deployments/diana/authorization-v1-foundry.json
+	@printf '\n=== HISTORICAL BROWSER REFERENCE (separate instance) ===\n'
 	python3 script/verification/report-authorization-v1.py --context --live
 
 # =============================================================================

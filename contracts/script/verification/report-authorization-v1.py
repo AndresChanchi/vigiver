@@ -192,7 +192,7 @@ def verify_live(r):
             for k,v in dict(openingHeight=10989436,expiryHeight=10989536,windowMaximumUqor='4500',windowConsumedUqor='4500',gasUsed=28517).items(): eq(observed[k],v,k)
         print('[PASS] Native admission:',item['transactionHash'])
     latest=int(rpc('eth_blockNumber',[]),16); b=header(latest)
-    print('=== CURRENT RPC OBSERVATION (not historical checkpoint) ===')
+    print('=== CURRENT RPC OBSERVATION OF HISTORICAL REFERENCE (not active Foundry release) ===')
     print(json.dumps(dict(height=latest,blockHash=b['hash'],owner='0x'+call(target,cast('sig','owner()'),latest)[-40:],parameter=str(int(call(target,cast('sig','parameter()'),latest),16)),nonce=str(int(call(controller,cast('sig','s_nextNonce()'),latest),16)),epoch=str(int(call(controller,cast('sig','s_policyEpoch()'),latest),16)),revoked=bool(int(call(controller,cast('sig','s_revoked()'),latest),16))),indent=2))
     header(latest,b['hash'])
 
@@ -204,7 +204,7 @@ def main():
     if args.live: verify_live(r)
     if args.context:
         print('=== REPOSITORY ===')
-        scope=['AGENTS.md','README.md','SECURITY.md','CONTRIBUTING.md','docs','contracts','core','agent','frontend']
+        scope=['AGENTS.md','README.md','SECURITY.md','CONTRIBUTING.md','docs','contracts','core','agent','frontend','apps','tools']
         for a in [('rev-parse','HEAD'),('branch','--show-current'),('log','-12','--oneline'),('status','--short','--',*scope),('ls-files','--cached','--others','--exclude-standard','--',*scope)]: print(command('git',*a))
         for name in ('AGENTS.md','docs/CURRENT_STATE.md','docs/ROADMAP.md'):
             print('\n=== '+name+' ==='); print((ROOT/name).read_text())
