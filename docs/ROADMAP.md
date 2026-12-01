@@ -177,7 +177,7 @@ The manual developer workflow already establishes the authorization portions of 
 - [ ] Validate real network integration.
 - [ ] Perform security assessments, including QCAI where applicable.
   - [x] Preserve both QCAI assessments and engineering dispositions for AuthorizationMessage.sol.
-  - [ ] Confirm submission acceptance and evaluate remaining assessment scope.
+  - [x] Close the two-stage QCAI requirement for the MVP (developer confirmation, 2026-12-01).
 - [ ] Resolve findings and add regression tests.
 - [ ] Publish reproducible deployment and verification evidence.
 
@@ -211,7 +211,7 @@ demonstrating one protected intervention.
 4. Demonstrate read-only investigation on Arbitrum Sepolia.
 5. Connect bounded review tools and expose an accessible read-only client.
 6. Integrate actual inference and Concordium testnet agent attribution; do not imply native cross-chain verification without evidence.
-7. Integrate wallet authorization and outcome verification for a controlled Diana operation; finish the audit and submission gates in [MVP delivery](MVP.md).
+7. Integrate wallet authorization and outcome verification for a controlled Diana operation; finish the remaining submission gates in [MVP delivery](MVP.md).
 8. Demonstrate the complete testnet resilience workflow.
 9. Introduce the immutable registry and successor-compatible releases under their separately specified security requirements.
 

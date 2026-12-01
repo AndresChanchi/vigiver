@@ -49,7 +49,9 @@ Hardhat tests and a two-stage QCAI audit. The project has demonstrated PQ
 verification and a reference protected operation; full scoped-window
 requirements remain subject to validation. Both QCAI stages have been
 completed for AuthorizationMessage.sol; see [Security Assessment](AUDIT.md).
-Acceptance of the limited assessment scope remains unconfirmed. The AI Agents
+The developer confirmed on 2026-12-01 that the two-stage QCAI requirement
+is complete for the MVP; no additional QCAI assessment is planned for this
+submission. The AI Agents
 track additionally requires agent-owned scoped windows, smart-account
 spending rules and authenticated messaging. The current advisory agent
 architecture is closer to Post-Quantum dApp. The developer must verify the

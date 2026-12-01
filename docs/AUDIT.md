@@ -166,9 +166,10 @@ are preserved. Future gas optimizations require measurement
 and byte-for-byte compatibility tests.
 
 The two-stage assessment is recorded for the selected library.
-This is not an audit of the full contract system, and acceptance
-of the limited scope by the hackathon organizers remains
-unconfirmed.
+This is not an audit of the full contract system. On 2026-12-01 the
+developer confirmed that the two-stage QCAI requirement is complete
+for this MVP; no further QCAI submission task remains. This is a
+developer confirmation, not an independently reproduced organizer decision.
 
 ## Limitations
 
