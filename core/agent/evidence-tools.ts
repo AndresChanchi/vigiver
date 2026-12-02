@@ -54,3 +54,11 @@ export function freshEvidenceReader(retain:(report:string)=>void,emit:(event:unk
         return {target,commitment:result.reportSha256,scope:'external-read-only',sourceMode:'fresh',paths:result.report.review.proposal.paths};
     };
 }
+
+/** Explicit endorsement evidence source. Recorded Foundry data is not a live
+ * state proof. Never substitute a saved checkpoint or refresh the signed data. */
+export function endorsementEvidenceReader(load:SavedLoader, foundryRaw?:string):EvidenceReader {
+    return foundryRaw === undefined
+        ? savedEvidenceReader(load)
+        : recordedFoundryEvidenceReader(foundryRaw);
+}

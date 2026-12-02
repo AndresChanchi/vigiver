@@ -79,3 +79,21 @@ only for signing. Verification requires no keystore, reconstructs the exact
 message and verifies account credentials at the current finalized registry
 block. No transaction construction or broadcast. This is a local acceptance
 path, not a browser wallet or an integrated intervention.
+
+### Recorded Foundry review
+
+Retain the evidence and review files from `--fresh diana-foundry` together.
+Use the explicit `--foundry-evidence` prefix for both operations:
+
+```bash
+mise exec node@26.14.0 -- node tools/concordium-admin/endorsement-probe.mjs --foundry-evidence "$FOUNDRY_REVIEW_DIR/evidence.json" --sign "$FOUNDRY_REVIEW_DIR/review.json" deterministic-reference "$FOUNDRY_REVIEW_DIR/endorsement.json"
+mise exec node@26.14.0 -- node tools/concordium-admin/endorsement-probe.mjs --foundry-evidence "$FOUNDRY_REVIEW_DIR/evidence.json" --verify "$FOUNDRY_REVIEW_DIR/endorsement.json"
+```
+
+Use `VIGIVER_FOUNDRY_EVIDENCE` and `VIGIVER_FOUNDRY_REVIEW` with the
+`endorsement-review.test.mjs` test to exercise the captured evidence offline.
+Without those paths the captured-file test is skipped. The existing signed
+bundle and canonical message schemas are unchanged. No Diana request occurs
+in this path. The evidence must be supplied separately for later verification;
+a current Concordium credential check endorses the recorded review, not the
+current EVM state. No execution authority or model authorship is established.

@@ -85,5 +85,8 @@ The saved signed bundle is portable; verification reconstructs the review and
 message instead of trusting imported claims. Declared origin is not proof of
 model authorship. A current verified signature does not prove signing time.
 No account secret or GnuPG code enters the product core. Local signing supports
-saved evidence only; fresh evidence and browser wallet acceptance are separate.
+published checkpoints or explicitly supplied recorded Foundry evidence. The
+recorded investigation must reconstruct the exact review; it is not refreshed
+or promoted to current authorization. Imported RPC history is not independently
+authenticated. Browser wallet acceptance remains separate.
 See [Concordium commands](../core/agent/concordium/README.md).
