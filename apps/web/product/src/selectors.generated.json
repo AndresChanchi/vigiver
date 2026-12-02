@@ -1,0 +1,18 @@
+{
+  "targetOf": "0x700f04ef",
+  "workspace": "0x7ad79e8c",
+  "state": "0x83da3b89",
+  "create": "0x7b301971",
+  "execute": "0xe2c36c73",
+  "user": "0xf5321e7f",
+  "hub": "0x3aa0d9c9",
+  "enable": "0x4ca41adf",
+  "set": "0xd18121a6",
+  "key": "0x850dfe51",
+  "workspaceEvent": "0xd3d3fd16f78be0041e246986d9dd032691fa260cbb12b7f9924d46190f6beaa7",
+  "enabledEvent": "0x6b8bd8410aa805f19a8347fa44b4440e238bb5b99e75eb751d862800522bf480",
+  "authorizationEvent": "0x723229062fb0e925b7134d8785c76f646a0f13d76f6d5bd96eb8f61eebb55b26",
+  "releasedEvent": "0xd1b1f3412a4815c6c0c3ca6f4ae43c6df0d2f2c43f61758cd0d5af92d033f3ca",
+  "ownershipEvent": "0x8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e0",
+  "parameterEvent": "0xa9ce654967207273eae9c1ebdee30071ab693d233e4b2deb44e35cb5ec5a3d71"
+}

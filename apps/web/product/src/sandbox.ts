@@ -1,0 +1,81 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+import release from '../../../../contracts/deployments/diana/public-resilience-sandbox-v1.json';
+import selectors from './selectors.generated.json';
+import {decodeEligibleKey} from '../../../../core/investigation/integration/diana-foundry-state.ts';
+import {encodeAuthorization,authorizationId,type AuthorizationEnvelope} from '../../../../core/authorization/authorization-v1.ts';
+import {address,hex,uint,aw,hw,word,words,wordAddress,quantity,bytes,sha,hashJson,requireThat,decodeWorkspace,verifyTargetRuntime,nativeAddress,executeData,base64Signature,receiptLogMatches,ZERO,ZERO_HASH,type Workspace} from './sandbox-wire.ts';
+export const HUB=release.address,CHAIN='qorechain-diana',RPC='https://evm-testnet.qore.host';
+const STATUS='0x0000000000000000000000000000000000000a02';
+const METHODS=new Set(['eth_chainId','eth_getBlockByNumber','eth_getCode','eth_call','eth_estimateGas','eth_getTransactionReceipt','eth_getTransactionByHash']);
+export type Rpc=(method:string,params?:unknown[])=>Promise<any>;
+export type Phase='walletWait'|'walletCheck'|'networkRead'|'signWork'|'trialWork'|'sendWork'|'receiptWork';
+export type Progress=(phase:Phase)=>void;
+const silent:Progress=()=>{};
+export function rpcPort(fetcher:typeof fetch=fetch):Rpc {
+ let calls=0;const deadline=performance.now()+120000;
+ return async(method,params=[])=>{requireThat(METHODS.has(method)&&++calls<=60&&performance.now()<deadline,'rpc-budget');const signal=AbortSignal.timeout(Math.min(15000,Math.max(1,Math.floor(deadline-performance.now()))));const response=await fetcher(RPC,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params}),redirect:'error',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal});requireThat(response.ok&&response.body,'rpc-http');const r=response.body.getReader();let size=0;const decoder=new TextDecoder('utf-8',{fatal:true});let body='';try{for(;;){const {done,value}=await r.read();if(done)break;size+=value.length;requireThat(size<=524288,'rpc-budget');body+=decoder.decode(value,{stream:true});}body+=decoder.decode();}finally{void r.cancel().catch(()=>{});r.releaseLock();}const j=JSON.parse(body);requireThat(j?.jsonrpc==='2.0'&&j.id===1&&!j.error&&Object.hasOwn(j,'result'),'rpc-rejected');return j.result;};
+}
+export type Anchor={number:string;hash:string;timestamp:string};
+function anchor(v:any):Anchor {return {number:quantity(uint(v?.number)),hash:hex(v?.hash,32),timestamp:uint(v?.timestamp).toString()};}
+export type Snapshot={schema:'vigiver-sandbox-observation-v1';source:'rpc-observation';chainId:9800;hub:string;user:string;block:Anchor;workspace:Workspace|null;state:string|null;registeredKeyHash:string|null};
+export async function observe(userInput:string,rpc:Rpc=rpcPort(),block='latest'):Promise<Snapshot>{
+ const user=address(userInput);requireThat(user!==ZERO,'invalid-address');requireThat(await rpc('eth_chainId')==='0x2648','wrong-chain');const b=anchor(await rpc('eth_getBlockByNumber',[block,false]));requireThat(block==='latest'||b.number===block,'anchor-changed');
+ requireThat(await sha(bytes(hex(await rpc('eth_getCode',[HUB,b.number]))))===release.runtimeSha256,'hub-code');
+ const call=(to:string,data:string,from=user)=>rpc('eth_call',[{to,from,data,value:'0x0'},b.number]);
+ const target=wordAddress(words(await call(HUB,selectors.targetOf+aw(user)),1)[0]);let workspace:Workspace|null=null,state:string|null=null;
+ if(target!==ZERO){verifyTargetRuntime(await rpc('eth_getCode',[target,b.number]),release.targetRuntimeTemplate,release.targetImmutableReferences,user,HUB);workspace=decodeWorkspace(await call(HUB,selectors.workspace+aw(user)),user,HUB,target);requireThat(wordAddress(words(await call(target,selectors.user),1)[0])===user&&wordAddress(words(await call(target,selectors.hub),1)[0])===HUB,'target-code');state=hex(await call(HUB,selectors.state+aw(user)),32);}
+ // Distinguish a canonical unregistered key from unavailable infrastructure.
+ const keyRaw=hex(await call(STATUS,selectors.key+aw(user)));let registeredKeyHash:string|null=null;
+ if(keyRaw.length===322){const k=words(keyRaw,5);requireThat(k[0]===word(0n)&&k[1]===word(0n)&&k[2]===word(128n)&&k[3]===word(0n)&&k[4]===word(0n),'key-status');}else{registeredKeyHash=await decodeEligibleKey(keyRaw,null);}
+ requireThat(JSON.stringify(anchor(await rpc('eth_getBlockByNumber',[b.number,false])))===JSON.stringify(b)&&await rpc('eth_chainId')==='0x2648','anchor-changed');
+ return {schema:'vigiver-sandbox-observation-v1',source:'rpc-observation',chainId:9800,hub:HUB,user,block:b,workspace,state,registeredKeyHash};
+}
+export type Action='create'|'enable'|'set'|'release';
+export type Tx={from:string;to:string;data:string;value:'0x0'};
+export type Proposal={action:Action;value:string;snapshot:Snapshot;evidenceHash:string;envelope:AuthorizationEnvelope|null;message:string|null;authorizationId:string|null;tx:Tx|null};
+export async function propose(snapshot:Snapshot,action:Action,value:bigint):Promise<Proposal>{
+ word(value);const w=snapshot.workspace;const from=snapshot.user;let envelope:AuthorizationEnvelope|null=null,tx:Tx|null=null;const evidenceHash=await hashJson(snapshot);
+ const make=(to:string,data:string):Tx=>({from,to,data,value:'0x0'});
+ if(action==='create'){requireThat(!w,'workspace-exists');tx=make(HUB,selectors.create+word(value));}
+ else {requireThat(w,'workspace-missing');if(action==='enable'){requireThat(!w.protectedMode&&snapshot.registeredKeyHash,'key-not-ready');tx=make(w.target,selectors.enable+hw(snapshot.registeredKeyHash));}
+ else if(action==='set'&&!w.protectedMode){tx=make(w.target,selectors.set+word(value));}
+ else {requireThat(w.protectedMode&&snapshot.state&&snapshot.registeredKeyHash===w.keyHash,'key-not-ready');const after=BigInt(snapshot.block.timestamp);envelope={chainId:9800n,controller:HUB,authority:from,executor:from,target:w.target,action:action==='release'?5n:1n,argument:action==='release'?0n:value,value:0n,expectedState:snapshot.state,keyHash:w.keyHash,policyEpoch:BigInt(w.epoch),nonce:BigInt(w.nonce),validAfter:after,validBefore:after+300n,evidenceHash};}}
+ return {action,value:value.toString(),snapshot,evidenceHash,envelope,message:envelope?encodeAuthorization(envelope):null,authorizationId:envelope?await authorizationId(envelope):null,tx};
+}
+type Evm={request:(arg:{method:string;params?:unknown[]})=>Promise<unknown>;on?:(event:string,listener:()=>void)=>void;removeListener?:(event:string,listener:()=>void)=>void};
+type Native={enable:(chain:string)=>Promise<unknown>;getKey:(chain:string)=>Promise<{bech32Address:string;algo:string}>;signArbitrary:(chain:string,account:string,message:string)=>Promise<any>};
+export function wallet():{evm:Evm;native:Native}{const w=(window as Window & {qorex?:{evm:Evm;native:Native}}).qorex;requireThat(w?.evm&&w.native&&typeof w.evm.request==='function'&&typeof w.native.signArbitrary==='function','wallet-missing');return w;}
+export async function connect(progress:Progress=silent):Promise<string>{const {evm,native}=wallet();progress('walletCheck');requireThat(await evm.request({method:'eth_chainId'})==='0x2648','wrong-chain');progress('walletWait');await native.enable(CHAIN);const k=await native.getKey(CHAIN);requireThat(k?.algo!=='secp256k1','wallet-coin118');requireThat(k?.algo==='ethsecp256k1','wallet-account');const accounts=await evm.request({method:'eth_requestAccounts'});requireThat(Array.isArray(accounts)&&accounts.length===1,'wallet-account');const user=address(accounts[0]);progress('walletCheck');await assertWallet(user);return user;}
+export async function assertWallet(user:string):Promise<void>{const {evm,native}=wallet();requireThat(await evm.request({method:'eth_chainId'})==='0x2648','wrong-chain');const accounts=await evm.request({method:'eth_accounts'});requireThat(Array.isArray(accounts)&&accounts.length===1&&address(accounts[0])===user,'wallet-account');const k=await native.getKey(CHAIN);requireThat(k?.algo!=='secp256k1','wallet-coin118');requireThat(k?.bech32Address===nativeAddress(user)&&k.algo==='ethsecp256k1','wallet-account');}
+export function sameState(a:Snapshot,b:Snapshot):boolean{return a.user===b.user&&a.hub===b.hub&&a.state===b.state&&JSON.stringify(a.workspace)===JSON.stringify(b.workspace)&&a.registeredKeyHash===b.registeredKeyHash&&BigInt(b.block.number)>=BigInt(a.block.number)&&(b.block.number!==a.block.number||b.block.hash===a.block.hash);}
+export async function fresh(p:Proposal):Promise<Snapshot>{const s=await observe(p.snapshot.user);requireThat(sameState(p.snapshot,s),'state-changed');if(p.envelope){const t=BigInt(s.block.timestamp);requireThat(t>=p.envelope.validAfter&&t<p.envelope.validBefore,'expired');}return s;}
+function checkSimulation(action:Action,result:unknown){if(action==='create'){requireThat(wordAddress(words(result,1)[0])!==ZERO,'simulation-failed');}else requireThat(result==='0x','simulation-failed');}
+export type Prepared={proposal:Proposal;tx:Tx;gas:string;simulationBlock:Anchor};
+// Only invoked by the explicit sign/simulate button. No send capability here.
+export async function simulate(p:Proposal,progress:Progress=silent):Promise<Prepared>{progress('walletCheck');await assertWallet(p.snapshot.user);progress('networkRead');await fresh(p);let tx=p.tx;if(p.envelope){progress('signWork');const signed=await wallet().native.signArbitrary(CHAIN,nativeAddress(p.snapshot.user),p.message!);await assertWallet(p.snapshot.user);requireThat(signed?.signatureType==='ml-dsa-87-hybrid'&&signed?.pq?.algorithmId===1&&['eth_secp256k1','ethsecp256k1','secp256k1'].includes(signed?.classical?.keyType),'invalid-signature');tx={from:p.snapshot.user,to:HUB,value:'0x0',data:executeData(selectors.execute,p.envelope,base64Signature(signed.pq.signature))};}requireThat(tx,'invalid-transaction');progress('trialWork');const s=await fresh(p);const rpc=rpcPort();checkSimulation(p.action,await rpc('eth_call',[tx,s.block.number]));
+ const estimate=uint(await rpc('eth_estimateGas',[tx]));const limit=(estimate*130n+99n)/100n;requireThat(limit>0n&&limit<=5000000n,'gas-limit');requireThat(JSON.stringify(anchor(await rpc('eth_getBlockByNumber',[s.block.number,false])))===JSON.stringify(s.block)&&await rpc('eth_chainId')==='0x2648','anchor-changed');return {proposal:p,tx,gas:quantity(limit),simulationBlock:s.block};}
+export type Journal={schema:'vigiver-sandbox-journal-v1';user:string;hub:string;action:Action;value:string;before:Snapshot;inputHash:string;to:string;hash:string|null;authorizationId:string|null;status:'pending'|'verified'|'cancelled'|'reverted';after?:Snapshot};
+const journalKey=(user:string)=>`vigiver:${HUB}:${user}:operation`;
+export function journal(user:string):Journal|null{const raw=localStorage.getItem(journalKey(user));return raw?JSON.parse(raw) as Journal:null;}
+function persist(j:Journal){localStorage.setItem(journalKey(j.user),JSON.stringify(j));}
+export async function submit(prepared:Prepared,progress:Progress=silent):Promise<Journal>{requireThat(navigator.locks,'browser-lock-unavailable');return navigator.locks.request(journalKey(prepared.proposal.snapshot.user),{ifAvailable:true},async lock=>{requireThat(lock,'pending-operation');return submitLocked(prepared,progress);});}
+async function submitLocked(prepared:Prepared,progress:Progress):Promise<Journal>{const p=prepared.proposal,user=p.snapshot.user;progress('walletCheck');await assertWallet(user);progress('trialWork');const s=await fresh(p);checkSimulation(p.action,await rpcPort()('eth_call',[prepared.tx,s.block.number]));await assertWallet(user);requireThat(journal(user)?.status!=='pending','pending-operation');const j:Journal={schema:'vigiver-sandbox-journal-v1',user,hub:HUB,action:p.action,value:p.value,before:p.snapshot,inputHash:await sha(bytes(prepared.tx.data)),to:prepared.tx.to,hash:null,authorizationId:p.authorizationId,status:'pending'};persist(j);
+ // Exactly one wallet send. QoreX handles native admission/window confirmation.
+ // If rejected or ambiguous, retain the journal; reconcile before any later write.
+ try{progress('sendWork');const hash=hex(await wallet().evm.request({method:'eth_sendTransaction',params:[{...prepared.tx,gas:prepared.gas}]}),32);j.hash=hash;persist(j);return j;}catch(e){if(typeof e==='object'&&e!==null&&'code' in e&&e.code===4001){j.status='cancelled';persist(j);}throw e;}}
+export async function reconcile(user:string,manualHash?:string):Promise<{journal:Journal;after:Snapshot}>{requireThat(navigator.locks,'browser-lock-unavailable');return navigator.locks.request(journalKey(user),{ifAvailable:true},async lock=>{requireThat(lock,'pending-operation');return reconcileLocked(user,manualHash);});}
+async function reconcileLocked(user:string,manualHash?:string):Promise<{journal:Journal;after:Snapshot}>{const j=journal(user);requireThat(j&&j.user===user&&j.hub===HUB&&j.status==='pending','no-pending');const hash=hex(j.hash??manualHash,32);const rpc=rpcPort();const receipt=await rpc('eth_getTransactionReceipt',[hash]);requireThat(receipt,'receipt-pending');const tx=await rpc('eth_getTransactionByHash',[hash]);requireThat(['0x1','0x0'].includes(receipt.status)&&hex(receipt.transactionHash,32)===hash&&hex(tx.hash,32)===hash&&address(receipt.from)===user&&address(tx.from)===user&&address(receipt.to)===j.to&&address(tx.to)===j.to&&uint(tx.value)===0n&&tx.blockNumber===receipt.blockNumber&&hex(tx.blockHash,32)===hex(receipt.blockHash,32)&&await sha(bytes(tx.input))===j.inputHash,'receipt-mismatch');j.hash=hash;persist(j);const header=anchor(await rpc('eth_getBlockByNumber',[receipt.blockNumber,false]));requireThat(header.hash===hex(receipt.blockHash,32)&&header.number===receipt.blockNumber,'receipt-mismatch');if(receipt.status==='0x0'){j.status='reverted';persist(j);throw Error('mined-revert');}const after=await observe(user,rpc,receipt.blockNumber);requireThat(after.block.hash===hex(receipt.blockHash,32)&&after.workspace,'receipt-mismatch');const w=after.workspace,b=j.before.workspace;
+ if(j.action==='create')requireThat(!b&&!w.protectedMode&&w.parameter===j.value&&w.epoch==='0'&&w.nonce==='0','postcondition');
+ else {requireThat(b&&w.target===b.target,'postcondition');if(j.action==='enable')requireThat(w.protectedMode&&w.keyHash===j.before.registeredKeyHash&&w.parameter===b.parameter&&BigInt(w.epoch)===BigInt(b.epoch)+1n&&w.nonce===b.nonce,'postcondition');else if(j.action==='release')requireThat(!w.protectedMode&&w.parameter===b.parameter&&w.epoch===b.epoch&&BigInt(w.nonce)===BigInt(b.nonce)+1n,'postcondition');else requireThat(w.protectedMode===b.protectedMode&&w.parameter===j.value&&w.epoch===b.epoch&&w.keyHash===b.keyHash&&BigInt(w.nonce)===BigInt(b.nonce)+(b.protectedMode?1n:0n),'postcondition');}
+ await verifyTransitionLogs(receipt.logs,j,after);j.hash=hash;j.status='verified';j.after=after;persist(j);return {journal:j,after};}
+
+async function verifyTransitionLogs(raw:unknown,j:Journal,after:Snapshot){
+ requireThat(Array.isArray(raw)&&raw.length<=256&&after.workspace,'receipt-logs');const w=after.workspace,b=j.before.workspace;let cursor=-1;
+ const logs:unknown[]=raw;
+ function log(emitter:string,topics:string[],data:string){const index=logs.findIndex((entry,i)=>i>cursor&&receiptLogMatches(entry,emitter,topics,data));requireThat(index>=0,'receipt-logs');cursor=index;}
+ const at=(a:string)=>'0x'+aw(a);const ownership=(old:string,next:string)=>log(w.target,[selectors.ownershipEvent,at(old),at(next)],'0x');
+ if(j.action==='create'){ownership(ZERO,j.user);log(HUB,[selectors.workspaceEvent,at(j.user),at(w.target)],'0x'+word(BigInt(j.value)));return;}
+ requireThat(b,'receipt-logs');if(j.action==='enable'){ownership(j.user,HUB);log(HUB,[selectors.enabledEvent,at(j.user),at(w.target)],'0x'+hw(w.keyHash)+word(BigInt(w.epoch)));return;}
+ if(b.protectedMode){requireThat(j.authorizationId,'receipt-logs');log(HUB,[selectors.authorizationEvent,hex(j.authorizationId,32),at(j.user),at(j.user)],'0x'+aw(w.target)+word(j.action==='release'?5n:1n)+word(BigInt(b.nonce))+word(BigInt(b.epoch))+hw(await hashJson(j.before)));}
+ if(j.action==='release'){log(HUB,[selectors.releasedEvent,at(j.user),at(w.target)],'0x'+word(BigInt(w.epoch)));ownership(HUB,j.user);}else log(w.target,[selectors.parameterEvent],'0x'+word(BigInt(b.parameter))+word(BigInt(j.value)));
+}
