@@ -1,6 +1,6 @@
 # Smart Contracts
 
-On-chain infrastructure for cryptographic verification and protected authorization. Immutable release management and recovery remain specified future capabilities.
+On-chain infrastructure for cryptographic verification and protected authorization. The public MVP uses a permissionless Diana hub; historical Authorization v1 and the independent Foundry release remain separate. Immutable release management and lost-key recovery remain future capabilities. [Published demo](../README.md) · [CI](../docs/VERIFICATION.md).
 
 ## Toolchain
 
@@ -212,11 +212,9 @@ References:
 ```text
 contracts/
 ├── src/
-│   ├── registry/
 │   ├── cryptography/
 │   ├── authorization/
-│   ├── policies/
-│   └── recovery/
+│   └── sandbox/
 │
 ├── test/
 │   ├── unit/
@@ -275,6 +273,8 @@ Interfaces, libraries, and abstractions are located near the domain responsibili
 | Independent Foundry target and controller | Both deployed and verified on Diana |
 | Recorded Foundry release and generated ABI | Available |
 | New instance ownership migration | Not performed at deployment |
+| PublicResilienceSandbox and ReversibleAdministrativeTarget | Implemented and tested; public hub deployed on Diana |
+| Public workspace activation, protected operations and release | Implemented; each operation requires fresh state and user authorization |
 
 The existing `QorePqcVerifier` library establishes cryptographic
 signature validity.
@@ -515,7 +515,7 @@ Set `CONTRACT_ADDRESS` to the intended deployment and `FUNCTION_SIGNATURE` to th
 
 ### Reproducible deployment
 
-Exactly two production Solidity contracts require independent deployment:
+The historical staged Authorization v1 release has two independently deployed production Solidity contracts:
 `ControlledAdministrativeTarget` and `ProtectedAuthorizationController`.
 The three internal libraries are compiled into their consumers. Interfaces
 and native QoreChain precompiles do not require project deployment. The
@@ -543,6 +543,12 @@ The separate `make diana-deploy STAGE=target` or `STAGE=controller`
 requires explicit approval and a live native window. Do not use these
 commands to reproduce the already deployed release.
 
+### Public sandbox deployment
+
+The public hub `0xb5478767e87401f9d7526696b38d92a02c057d43` is already deployed (Diana chain 9800). `DeployPublicResilienceSandbox.s.sol` creates the hub; `createWorkspace` creates the user's isolated `ReversibleAdministrativeTarget` on demand. The deployer has no special role. No shared administrator or redeployment is required to try the demo. See [public sandbox specification](specifications/PUBLIC_SANDBOX.md) for the prepare/preflight/broadcast and capture procedure and [recorded release](deployments/diana/public-resilience-sandbox-v1.json).
+
+The hub enforces registered ML-DSA-87 authorization for supported operations. Release returns control only to the original user and requires the admitted key; a lost or rotated key can lock the workspace. This does not protect all wallet assets or external contracts. The original reference controller is not reversible.
+
 ### Release verification and application integration
 
 ```bash
@@ -563,8 +569,7 @@ commands signs or broadcasts.
 
 `make export-abi` generates `abi/authorization-v1.json` with chain ID,
 addresses, runtime commitments, deployment blocks, manifest SHA-256 and
-complete compiler ABIs. This ignored, reproducible output is the future
-application integration input. Never import Foundry cache or assume saved
+complete compiler ABIs. This ignored output describes the independent reference release; the public React app uses the separate sandbox manifest and generated selectors. Never import Foundry cache or assume saved
 initial state remains current. Fresh authorization requires current code,
 ownership, key eligibility, policy state and user approval.
 

@@ -12,7 +12,13 @@ Experimental contracts, signing mechanisms, and recovery workflows should not be
 
 A successful test or automated security assessment does not establish that a system is free of vulnerabilities.
 
-## Authorization v1 limitations
+## Public sandbox limitations
+
+The public testnet hub creates one isolated target per user. Protection transfers its administrative ownership to the hub; exact PQ-authorized release returns it to that same original user. Reactivation increments the policy epoch and does not reset the nonce. The admitted PQ key is required even for release; loss or rotation may lock the workspace. No deployer override, arbitrary target support, successor migration or recovery without that key. This is not a migration of wallet keys or funds. Native admission and application authorization are independent.
+
+Browser-origin and gateway integrity, wallet extensions, RPC trust, CORS, user-selected model credentials and locally encrypted key handling remain relevant security boundaries. The Irys SDK retains a documented low-severity legacy advisory; see [publisher policy](tools/irys-publisher/README.md). QCAI reports cover only the canonical authorization encoding library.
+
+## Historical Authorization v1 limitations
 
 The verified testnet controller protects one directly deployed reference target and explicitly supported operations. Ownership migration is immediate; the deployed controller cannot transfer ownership onward or recover lost authority. Permanent revocation cannot be undone. Native key synchronization is disabled.
 

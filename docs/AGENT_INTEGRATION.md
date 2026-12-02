@@ -1,8 +1,6 @@
 # Model-independent agent integration
 
-Status: specification for the integrated MVP of both QoreChain and Encode Club's
-Concordium Trusted Agents hackathon. Target both submissions by 2026-12-02;
-this is the project's target, not a claim about Concordium's official deadline.
+Status: model-independent interface and implementation boundaries for the published testnet MVP. The browser integrates bounded saved/fresh external review, reference planning, optional connected inference, external public chat links, identity and optional endorsement verification. The broader service-discovery, x402 and autonomous service design below remains future work.
 
 ## Purpose and trust boundaries
 
@@ -18,13 +16,10 @@ any AI account. Existing portable `Planner` is the narrow inference port.
 | Local model | Same session view through local inference | Untrusted selection, even locally hosted |
 | Reference planner | Deterministic tool order | Reproducible reference, not actual AI |
 
-The first integration slice uses the four saved, validated demonstration
-checkpoints. Fresh external and new Diana integration remain separate gates.
+The browser uses four saved validated checkpoints, fresh Arbitrum reads and the separate public Diana workspace flow. Fresh independent Foundry investigation remains a distinct CLI scenario.
 The external chat receives a compact public projection (observations, anchors,
 findings, commitments and limits); original raw evidence remains separately
-available. The export is not a full byte-level reproduction bundle. Users
-review context before copying or attaching it; no context in URL queries and
-no automatic transmission to chat. Arbitrary model prose is for human review.
+available. The export is not a full byte-level reproduction bundle. Users choose whether to share compact public context; the browser can open bounded ChatGPT/Claude query URLs with copy/open fallback (Gemini uses copy/open). No credentials, private keys or signatures are included; no automatic message submission is guaranteed. Arbitrary model prose is for human review.
 An optional JSON decision binds the exact context SHA-256 and chooses a
 nonempty ordered subset of available review paths. Revalidate the evidence
 and reconstruct the report using the trusted reader. Reject malformed,
@@ -58,8 +53,7 @@ Concordium CIS-8004 provides a registered agent identity; the live testnet
 probe returned registry (12802,0), CIS-8 (12801,0), and MCP protocol
 2024-11-05. Record these as service observations, not independent proofs.
 Registration and immutable metadata hash verification have passed direct
-node acceptance. Proposal signature binding and browser acceptance remain
-separate gates. An AI provider or external chat must not claim it
+node acceptance. The browser identity dialog and optional supplied review endorsement verification are integrated. Individual proposal signature acceptance and release-origin transport remain separate checks. An AI provider or external chat must not claim it
 controls Vigiver's registered identity. An operator signature must be labeled
 operator-backed attribution, not autonomous model authorship. Do not embed a
 shared agent signing secret in a static site. Concordium attribution cannot
@@ -105,10 +99,7 @@ as AI. An analysis decision selects review paths only; it does not establish
 correctness, executable calldata, permission, successful migration or identity.
 The application reconstructs the review from its own validated evidence.
 
-The external-chat UX should present a preview, copy the context, and optionally
-open the chosen chat in a new tab without the context in its URL. Manual paste
-and import remain the interoperable fallback; no undocumented prefill URL is
-required. Never automatically transmit evidence. The compact projection is
+The browser opens compact public context links on explicit user action for ChatGPT/Claude, with a 6,500-character URL limit; copy/open is the interoperable fallback and is used for Gemini. This may disclose public context to the chosen service; no automatic execution or external message submission is guaranteed. The CLI typed-decision workflow remains separate. The compact projection is
 not a substitute for original evidence or full byte-level replay.
 
 An optional service-discovery adapter will resolve a CIS-8004 testnet token
@@ -158,9 +149,7 @@ by this change. Establish facilitator compatibility, wallet signing,
 recipient and asset verification, browser CORS, and confirmed settlement
 on testnet before claiming the paid service integration works.
 
-Concordium registry identity and proposal attribution are required for both
-hackathon demonstrations; x402 is an optional enhancement. Prioritize a
-real registered agent and signed, verified proposal over a mock paid service.
+The registered identity and optional exact-review endorsement are distinct MVP capabilities; x402 remains future research. No mock paid service is presented as implemented.
 
 References:
 - https://www.concordium.com/article/concordium-trusted-agents-hackathon-encode-club
@@ -171,3 +160,7 @@ References:
 - https://github.com/x402-foundation/x402/issues/4182
 - https://build.qorechain.io/p/pq-402
 - https://build.qorechain.io/p/overwinter
+
+## Release status (2026-12-02)
+
+The static [MVP](MVP.md) is published. The above design acceptance criteria distinguish available implementation from live service/provider tests and future discovery/payment/agent automation. The public permissionless workspace has its own typed deterministic transaction path, independent of advisory reviews. See [architecture](ARCHITECTURE.md) and [browser checklist](../apps/web/product/DESIGN.md).

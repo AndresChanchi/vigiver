@@ -3,9 +3,7 @@
 Status: native testnet registration and finalized Agent Card anchoring
 (token 1599) were observed on 2026-12-01. See the [anchor observation](../core/agent/concordium/anchor-observation.json).
 The portable identity reader passed direct node acceptance on 2026-12-01.
-The local owner-endorsement adapter is implemented in this slice; actual
-message signing and credential verification require the live acceptance gate.
-Browser transport and UI integration remain open.
+The owner-endorsement adapter and the public React identity dialog are implemented; the latter reads the current registry/card and optionally verifies a supplied signed review with matching evidence. Registration and anchoring are recorded live. The specific signature and release-origin browser connectivity must be checked before claiming an individual review is endorsed.
 
 The MVP of both hackathons uses external chat or user-owned inference. x402,
 custom faucets, bridges and account abstraction are deferred. The same product

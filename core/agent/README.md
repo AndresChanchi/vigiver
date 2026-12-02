@@ -1,6 +1,6 @@
 # Agent integration
 
-See [Model-independent agent integration](../../docs/AGENT_INTEGRATION.md).
+See [Model-independent agent integration](../../docs/AGENT_INTEGRATION.md). The published [React product](../../apps/web/README.md) integrates four curated saved review scenarios, supported fresh Arbitrum evidence, deterministic reference planning, optional Groq/Ollama and public external-chat interpretation. CLI modes below retain their own exact contracts; importing a typed chat decision is a CLI capability, not unrestricted browser input. The current identity dialog and optional signed review verification are separate from the sandbox's deterministic proposal. No permanent autonomous agent or signing authority is granted to the model.
 The deterministic reference planner and external-chat mode need no AI
 credential, wallet or network connection when using saved evidence.
 
@@ -43,8 +43,7 @@ a bounded migration or protected-operation review, never executable approval.
 Use `recordedFoundryEvidenceReader` to reconstruct the recorded review without
 network access; this does not authenticate consensus or establish fresh state.
 The historical reference remains separate. No wallet, signature, migration,
-transaction or new deployment. Fresh Foundry browser/model integration remains
-a separate gate.
+transaction or new deployment. The Foundry fresh review is a distinct CLI scenario; the browser uses the public workspace and historical Diana reference instead.
 
 ## User-selected model (BYOK or local)
 

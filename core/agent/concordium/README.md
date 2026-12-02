@@ -9,8 +9,7 @@ identity attributes, private keys or wallet exports are used.
 Concordium badge extension. It advertises no callable A2A/MCP service or x402
 capability. The MCP URL inside the badge is the registry verification service,
 not a Vigiver inference endpoint. The document does not claim A2A server
-conformance. The declared skills describe the core and reference workflow,
-not completion of the integrated live browser workflow.
+conformance. The declared skills describe the core and reference workflow; the published browser UI is separate from this immutable metadata-only card.
 
 Publication uses the exact Git commit containing this file, not a mutable
 branch URL. The byte hash (including the final newline) must match the public
@@ -56,7 +55,7 @@ currently verified IPv4. No fallback to historical observations is performed.
 The verifier is restricted to the anchored Vigiver identity; a change to its
 owner, URI, hash, module or schema requires review rather than silent acceptance.
 Node-reported finalization is not independently authenticated consensus.
-Browser transport and actual proposal signature verification remain separate.
+The React identity dialog integrates current verification and optional supplied endorsement verification. Browser-origin transport and each individual proposal signature remain separate acceptance checks.
 
 ## Local public review endorsement
 

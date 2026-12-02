@@ -265,3 +265,7 @@ make export-abi
 ```
 
 Do not redeploy to recover missing historical RPC data or generated files.
+
+## Public product — permissionless sandbox
+
+The staged deployment above refers to the independent reference release. The published application uses the separately deployed `PublicResilienceSandbox` hub, `0xb5478767e87401f9d7526696b38d92a02c057d43` on Diana (9800). Its users create isolated `ReversibleAdministrativeTarget` instances through the hub; the deployer receives no authority. The separate [public sandbox runbook](../../specifications/PUBLIC_SANDBOX.md) documents the exact script, prepare/preflight, scoped native window, broadcast, verification and capture. [Public release manifest](../../deployments/diana/public-resilience-sandbox-v1.json). No existing deployment should be repeated simply to reproduce evidence. CI runs only local tests and saved checks. Static publication is a distinct [Irys procedure](../../../tools/irys-publisher/README.md).

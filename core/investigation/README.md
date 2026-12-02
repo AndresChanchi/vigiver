@@ -1,8 +1,6 @@
 # EVM investigation — observation boundary v1
 
-Status: deterministic collector, bounded HTTP JSON-RPC read adapter,
-reproduced Diana historical evidence, observation integrity and reference
-authority/mitigation assessment. External EVM integration remains open.
+Status: deterministic collector, bounded HTTP JSON-RPC read adapter, reproduced Diana historical evidence, and bounded saved/fresh Arbitrum authority reviews integrated in the [published web product](../../apps/web/README.md). Arbitrary browser targets and general effective-permission assessment remain future work. Historical capture notes below describe their dated checkpoints.
 
 ## Scope
 
@@ -352,3 +350,7 @@ proves effective authorization. No execution is authorized.
     bun core/investigation/integration/arbitrum-authority-report.cli.ts --report usdc official
 
 The second command requires the provider actually recorded in the saved file.
+
+## Released browser integration
+
+The four curated choices and their supported evidence modes are documented in [Web](../../apps/web/README.md). The CLI inspect and Foundry reader remain separate tools. Browser reviews support cancellation; failures do not fall back from live to saved. No model output authorizes migration or proves effective permissions.

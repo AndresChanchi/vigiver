@@ -1,0 +1,47 @@
+# Verification and reproducibility
+
+[Verification runs](https://github.com/AndresChanchi/vigiver/actions/workflows/ci.yml) · [Manual live evidence runs](https://github.com/AndresChanchi/vigiver/actions/workflows/live-evidence.yml) · [Published file inventory](../deployments/irys/testnet-v1.json)
+
+GitHub Actions runs on pushes and pull requests to `develop` and `main`, and can be manually dispatched. Jobs publish logs and a success summary only after their required commands succeed. The badge in the root README follows `main`; the Actions page includes `develop` runs. An unexecuted workflow is not a PASS. Runners use Ubuntu 24.04 and exact Foundry 1.10.0, Bun 1.4.5 and native Node 26.14.0 where needed. Actions themselves are pinned to reviewed commit references. Fetch full Git history for historical source checks. No wallet keys, testnet credits, model keys or repository write permissions are required.
+
+| Job | Actual commands / scope |
+|---|---|
+| Contracts and evidence | `make install`, `make ci` (format, lint, build, local suites with CI profile), `make deep` (10,000 fuzz runs; invariant profile 1,024 × 256 where implemented), `make deployment-tool-test`, local migration and sandbox-release Python suites, `make evidence-check`, `make export-abi` (includes Foundry release check/tests), `make browser-check` in `contracts/`. |
+| Core and web | Frozen dependency restore, `bun test core/`, `bun run typecheck`, `bun test product/tests/`, `bun run audit`, `bun run build`. Cast is installed for ABI cross-checks. Rebuild and compare the exact public release inventory; attach the static artifact and hash inventory. |
+| Operators | Frozen dependency restores and audits; Concordium offline administrator/SDK tests and Python self-test; Irys Python and native Node signing/ID tests. No fund, anchor, upload or broadcast. |
+
+The Irys operator has a documented residual low `elliptic` advisory through its legacy SDK; the required audit fails at moderate or higher. The signer uses Ethers 6 rather than that SDK's legacy key signer. Other package audits use low severity. Audit results are point-in-time, not proof of vulnerability absence. Core fixture-dependent optional tests can explicitly skip if the local captured evidence is absent. See actual job logs for counts, skips and failures rather than using historical totals as current results.
+
+## Local equivalent
+
+From the repository root with pinned tools installed (WSL2 Debian was used for development):
+
+```bash
+make -C contracts install
+make -C contracts ci
+make -C contracts deep
+make -C contracts deployment-tool-test
+python3 -m unittest discover -s contracts/script/verification -p 'test_diana_migrate.py' -v
+python3 -m unittest discover -s contracts/script/verification -p 'test_public_sandbox_release.py' -v
+make -C contracts evidence-check
+make -C contracts export-abi
+make -C contracts browser-check
+
+(cd apps/web && bun install --frozen-lockfile --ignore-scripts)
+VIGIVER_TEST_COMMITTED_CARD=1 bun test core/
+(cd apps/web && bun run typecheck && bun test product/tests/ && bun run audit)
+
+(cd tools/concordium-admin && bun install --frozen-lockfile --ignore-scripts && bun audit --audit-level=low)
+mise exec node@26.14.0 -- node --test tools/concordium-admin/admin.test.mjs tools/concordium-admin/sdk-signing.test.mjs
+mise exec node@26.14.0 -- python3 tools/concordium-admin/admin.py --self-test
+
+(cd tools/irys-publisher && bun install --frozen-lockfile --ignore-scripts && bun audit --audit-level=moderate && python3 -m unittest -v && mise exec node@26.14.0 -- node --test test_item_id.mjs test_signer.mjs)
+```
+
+For a new static build see [web](../apps/web/README.md); the CI check `tools/irys-publisher/check_release.py BUILD_DIR` compares the original release's paths, sizes and SHA-256, with no gateway request or signature. A byte mismatch fails instead of silently updating the release record. The existing `publisher.py verify` verifies a local upload journal against gateway bytes. Neither is a substitute for an interactive wallet test.
+
+## Network-dependent checks (manual)
+
+The separate [live evidence workflow](https://github.com/AndresChanchi/vigiver/actions/workflows/live-evidence.yml) attempts the existing read-only `network-check`, `context-live` and `foundry-release-live` targets. Public endpoints can reject requests or prune historical state. Failure is visible and never triggers redeployment, a saved fallback or a relaxed assertion. Fork targets require an explicit recorded block and implemented suites; empty categories are not validation. `anvil`, browser servers, deployment dry-runs and deployment/broadcast commands are not regression jobs. No signing, funding, model inference or testnet transaction in CI.
+
+The [QCAI reports](AUDIT.md), [recorded execution](../contracts/evidence/PROTECTED_EXECUTION_VALIDATION.md) and [Concordium anchor](../core/agent/concordium/anchor-observation.json) are separately preserved historical evidence, not generated by CI. Full browser acceptance is manual.

@@ -28,10 +28,7 @@ make -C contracts deep
 bun test core/authorization/authorization-v1.test.ts
 ```
 
-The context commands include the independent Foundry release; its manifest
-is the integration source for new-instance work. Historical RPC state is
-never the current state of that release. Use `make -C contracts
-foundry-release-status` when only the active instance is needed.
+The context commands include the independent Foundry reference release. The public React product uses the distinct `contracts/deployments/diana/public-resilience-sandbox-v1.json` hub and user-created targets. Read [current state](docs/CURRENT_STATE.md), [verification](docs/VERIFICATION.md) and [Irys release](deployments/irys/testnet-v1.json) before proposing changes. Historical state is not current authority. `make -C contracts foundry-release-status` observes only the independent reference.
 
 Use Git HEAD, actual source and evidence. Never repeat a completed transaction for historical evidence. If RPC history is unavailable, preserve the original observation and disclose the blocker. Verify newer state before proposing actions.
 

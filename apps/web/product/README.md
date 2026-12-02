@@ -1,26 +1,16 @@
-# Public React client
+# Public React product
 
-Run commands from repository root. The installer generates the function
-selectors using `cast sig` from the exact deployed manifest ABI. Keep that
-small generated source under version control. The legacy static preview
-remains available through the existing `apps/web/build.sh`.
+This directory is the released Vigiver application. See the [web runbook](../README.md) for prerequisites, commands, published demo and supported workflows.
 
-```sh
-cd apps/web
-bun install --ignore-scripts
-bun install --frozen-lockfile --ignore-scripts
-bun run typecheck
-bun test product/tests/
-bun audit --audit-level=low
-bun run build --outDir "$HOME/vigiver-tools/react-preview-01"
-python3 -m http.server 8000 --bind 127.0.0.1 --directory "$HOME/vigiver-tools/react-preview-01"
-```
+| Module | Responsibility |
+|---|---|
+| `src/app.tsx`, `main.tsx` | Guided views, wallet and review state, identity dialog and receipt reconciliation. |
+| `src/sandbox.ts`, `sandbox-wire.ts`, `selectors.generated.json` | Diana workspace discovery, typed calldata, authorization and receipt/state verification against the deployed hub. |
+| `src/native-admission.ts` | Separate native admission reconciliation. |
+| `src/review.ts`, `saved.ts` | Bounded saved/fresh evidence, selected planner, cancellation and export. |
+| `src/concordium.mjs`, `concordium-sdk.mjs`, `concordium.d.mts` | Lazy SDK and portable identity/endorsement adapters. |
+| `src/ask.ts`, `journey.ts` | Compact public assistant links, wait states and observed migration stages. |
+| `src/i18n.ts`, `style.css`, `visuals.tsx`, `migration-story.tsx`, `vision.tsx`, `vigiver-mark.svg` | Localized accessible mathematical interface and roadmap. |
+| `tests/` | ABI cross-check, sandbox wire, journey, assistant links and cancellation regressions. |
 
-Open http://127.0.0.1:8000. A new directory is required for each release
-build. Commit the reviewed updated package and Bun lock. Concordium SDK
-11.1.1 is the same reviewed version as local tooling; the existing uuid
-11.1.1 override is retained (outside the SDK's declared dependency range).
-It is lazy-loaded only when verification is requested. No extra animation,
-i18n, EVM, routing or styling framework. Browser CORS, native wallet,
-provider inference and SDK WASM bundling require real acceptance. See
-[Design and acceptance](DESIGN.md).
+`selectors.generated.json` is the small committed integration artifact generated from the exact sandbox ABI using `cast sig`; do not substitute selectors from unrelated deployments. The Vite build imports the reviewed core and public release metadata, not a wallet secret or Foundry cache. See [Design and acceptance](DESIGN.md) for trust boundaries and a manual browser checklist.

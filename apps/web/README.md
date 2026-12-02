@@ -1,38 +1,62 @@
-# Vigiver review preview
+# Vigiver web application
 
-Static testnet client, no framework or project-operated backend. This is the
-first read-only product surface, not the complete agent or signing workflow.
-The selected contract can be reviewed using saved checkpoint evidence or a
-fresh Arbitrum read-only investigation. A reference planner evaluates available
-paths; it is not an AI model. Historical evidence is not current authorization.
+[Open the published demo](https://gateway.irys.xyz/GtNmfzjLyLc7WTXskAprNyBUfzW8KdENLWfN2AE6kXKD/) · [Release inventory](../../deployments/irys/testnet-v1.json) · [Verification workflow](https://github.com/AndresChanchi/vigiver/actions/workflows/ci.yml)
 
-From the repository root, build into a new directory outside the checkout:
+The public MVP is a static React application in `product/`. It has no project-operated backend. It reads public RPC endpoints and static evidence, communicates with the user's wallet for explicitly approved actions, and optionally uses a user-selected model. EN/ES and light/dark preferences remain local.
+
+## Workflows
+
+| View | Purpose |
+|---|---|
+| Overview | Explain conventional signature risk and the authorization migration with animated mathematical models. |
+| Migration | Observe a Diana account and its own workspace; create it, activate protection, simulate a protected parameter change or release, explicitly authorize, and reconcile the mined result. |
+| Investigate | Choose a curated contract, historical or supported fresh evidence, and a deterministic or connected-model review. Read results and optionally ask an external AI or export public evidence. |
+| Why Vigiver | Show the wider research direction beyond the initial testnets. |
+| ID (dialog) | Check the registered Concordium identity and exact public card; optionally verify a supplied signed review and its matching evidence. |
+
+Investigation works without a wallet. USDC, WETH and Uniswap V3 Factory on Arbitrum Sepolia support saved/fresh reviews; the Diana reference is historical. Arbitrary user-entered addresses are a roadmap item for the browser. Groq BYOK and Ollama are optional; an external chat can interpret a deterministic result without an API key. ChatGPT/Claude may receive compact public prompts through a URL; Gemini and oversized prompts use copy/open. Review public data before sharing. No model receives signing authority.
+
+Migration requires QoreX, Diana chain 9800, a funded coin-60 `ethsecp256k1` account and an eligible registered ML-DSA-87 key. Read-only steps may use RPC without signing; actual writes require the wallet and native admission. The hub checks operation-specific PQ authorization. MetaMask alone cannot supply the QoreX PQ signature/native admission. A workspace is not a wallet-wide key or asset migration. Release requires the admitted key; lost-key recovery is not implemented.
+
+## Pinned toolchain
+
+| Component | Version |
+|---|---|
+| Bun | 1.4.5 |
+| React / React DOM | 19.3.1 |
+| TypeScript | 7.0.2 |
+| Vite | 8.4.0 |
+| Concordium Web SDK | 11.1.1 |
+| React types / React DOM types | 19.3.3 / 19.3.0 |
+| Build target | ES2022; relative base `./` |
+| Foundry Cast (ABI cross-check test) | 1.10.0 |
+
+`bun.lock` pins dependencies. The reviewed `uuid` 11.1.1 override is outside the SDK's declared range. Use frozen installs and disabled lifecycle scripts. Node 26.14.0 is required for the separate administrator/publisher operators, not the Bun web build.
+
+## Build and test locally
+
+From the repository root with the pinned tools installed:
 
 ```bash
-bash apps/web/build.sh "$HOME/vigiver-tools/web-preview"
-python3 -m http.server 8000 --bind 127.0.0.1 --directory "$HOME/vigiver-tools/web-preview"
+BUILD_DIR="$(mktemp -d)"
+(
+    set -e
+    cd apps/web
+    bun install --frozen-lockfile --ignore-scripts
+    bun run typecheck
+    bun test product/tests/
+    bun run audit
+    bun run build --outDir "$BUILD_DIR"
+)
+python3 -m http.server 8000 --bind 127.0.0.1 --directory "$BUILD_DIR"
 ```
 
-Open http://127.0.0.1:8000. For repeated builds choose another new directory.
-The generated files can also be hosted as static assets over HTTPS. Browser
-Web Crypto requires a secure context (HTTPS or loopback). No wallet or secret
-is required. Fresh mode sends public RPC queries to the configured Arbitrum
-endpoint; saved mode loads only the hosted static evidence. A CORS or RPC
-failure must be reported as such; do not silently fall back. Export contains
-the review and underlying public evidence. Verify the actual browser before
-claiming that the preview is working live. No registration or signing action.
+Open http://127.0.0.1:8000. Use a new build directory every time: Vite is configured not to wipe the output folder. Browser crypto requires a secure context (HTTPS or loopback). The lazy Concordium schema chunk can exceed Vite's 500 kB warning; the warning is not suppressed. The public release contains 12 files (2,122,169 bytes).
 
-## Prepared application toolchain
+The old dependency-free `app.ts`, `index.html`, `style.css` and `build.sh` remain as a historical read-only review preview, **not** the release build. `bun run build` produces the public React product.
 
-React 19.3.1, Vite 8.4.0, TypeScript 7.0.2 and Bun 1.4.5 are selected.
-The existing static preview remains the implemented UI; the React migration
-and integrated signing are pending. From the repository root:
+## Publish and verify
 
-```bash
-make -C contracts export-abi
-```
+Use the [Irys release operator](../../tools/irys-publisher/README.md). It builds committed sources, records file hashes, estimates costs, separates funding from upload, signs data items and verifies every published path and MIME type. Never put publishing keys into the frontend. The released manifest is immutable; use a new release record for a changed build.
 
-This generates `contracts/abi/authorization-v1.json`. The future application
-build will consume this public artifact and validate current deployment state.
-Never import Foundry cache. The historical Diana saved-evidence scenario is
-separate from the independent controlled instance.
+See [product implementation](product/README.md), [design and acceptance](product/DESIGN.md), and [CI](../../docs/VERIFICATION.md). Browser-origin CORS, QoreX behavior, optional inference quota and live network availability are separate from offline unit tests.
