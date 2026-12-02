@@ -118,8 +118,9 @@ def init_code(expected):
 def source_check():
     require(os.environ.get('FOUNDRY_PROFILE','default') == 'default', 'Use the default Foundry profile')
     command('git','cat-file','-e',REVISION+'^{commit}')
-    command('git','diff','--exit-code',REVISION,'--','src/','foundry.toml','soldeer.lock')
-    require(not command('git','ls-files','--others','--exclude-standard','--','src/'), 'Untracked production sources')
+    # The historical release only imports the authorization and cryptography trees.
+    command('git','diff','--exit-code',REVISION,'--','src/authorization/','src/cryptography/','foundry.toml','soldeer.lock')
+    require(not command('git','ls-files','--others','--exclude-standard','--','src/authorization/','src/cryptography/'), 'Untracked production sources')
     version = command(FORGE,'--version')
     require('1.10.0' in version and FOUNDRY_COMMIT in version,'Unexpected Foundry build')
     eqhex(keccak(hx(artifact(TARGET)['deployedBytecode']['object'])), TARGET_HASH, 'Compiled target runtime')

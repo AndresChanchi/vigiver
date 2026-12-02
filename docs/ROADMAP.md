@@ -257,11 +257,12 @@ open. Agent attribution and product integration remain separate milestones.
 - [x] Preserve a separate Foundry release manifest and verification commands.
 - [x] Generate reproducible public application ABI and deployment coordinates.
 - [x] Implement a bounded, read-only Foundry state investigation and connect it to the review session.
-- [ ] Confirm the fresh Foundry investigation on Diana and integrate the independent instance into the controlled execution workflow.
+- [x] Confirm the fresh Foundry investigation on Diana (developer-reported live capture and offline reconstruction).
+- [ ] Integrate a controlled execution workflow into the public product.
 
 The previously completed Phase 2 reference workflow remains historical.
-No additional QoreChain production contract is required for the controlled
-v1 demonstration. Prioritize actual bounded inference, Concordium identity
+No additional QoreChain production contract is required for the historical
+v1 demonstration. The permissionless public product is a separate release. Prioritize actual bounded inference, Concordium identity
 and verified proposal attribution, and wallet authorization modules before
 the React UI migration and static publication. Keep all outstanding MVP
 acceptance gates open. The registry and safe successor migration remain
@@ -275,3 +276,26 @@ actual inference acceptance separate from deterministic reference planning.
 Both hackathon demos target 2026-12-02; Concordium registration and proposal
 attribution remain essential. Optional independent paid analysis providers
 may use the same exchange protocol after x402 settlement is verified. See [Agent integration](AGENT_INTEGRATION.md).
+
+## Permissionless public product — revised implementation priority
+
+The developer explicitly requires any Diana testnet user, including judges,
+to create and operate their own repeatable workspace without permission from
+Vigiver's deployer or a shared EVM authority. The fixed Authorization v1
+release remains immutable reference evidence, not the public product's ACL.
+The operator in commit 83 remains a reference-release tool; its unfinished
+migration is not required for the public product.
+
+- [ ] Compile and test the permissionless public sandbox with Foundry.
+- [ ] Deploy the shared hub once, verify the receipt, native admission and public ABI.
+- [ ] Accept independent wallets creating and operating isolated targets.
+- [ ] Demonstrate conventional control -> PQ protection -> protected action -> PQ-authorized return to conventional control -> reactivation on the same target.
+- [ ] Integrate the public workspace discovery and dynamic wallet roles into React.
+- [ ] Validate actual inference, Concordium attribution, scoped native windows and browser execution without a project backend.
+- [ ] Verify end-to-end evidence and publish static assets.
+
+The new sandbox provides deliberate return to the original user with the
+currently admitted PQ key. This is not recovery from a lost or replaced key,
+or a general migration of arbitrary external contracts. Successor controller
+migration, authority recovery and the immutable release registry remain open.
+See [Public sandbox specification](../contracts/specifications/PUBLIC_SANDBOX.md).

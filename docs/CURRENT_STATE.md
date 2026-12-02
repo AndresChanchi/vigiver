@@ -240,3 +240,26 @@ The active native token, pinned module/schema, owner, anchored card hash and
 public bytes matched. This is a developer-reported node observation, not
 independent consensus authentication. No proposal signature or execution
 authorization was established by that read.
+
+## Foundry review and local operator checkpoint — 2026-12-01
+
+The developer reported 214 core tests passing and 19 successful fresh Diana
+requests at block 11116087; exact offline review reconstruction produced
+`0x151305b5b4cb5e06abc0b6be5d94dd199cb5ef3631da51c687d9b5b9fc8dd605`.
+The recorded Foundry review endorsement and its current Concordium
+credential verification passed according to the developer. Commit 82
+(56128956a8464cccd30147aa416c554f2edf4230) passed 222 Bun tests and 13 Node
+regression tests; the exact ownership transfer simulation succeeded at block
+11117187. Commit 83 (24626a6dfd06f701db8a1b906aa4c01706b97b16) passed its
+reported local gate (221 Bun passes, one environment-dependent skip). Its
+fresh simulation succeeded at block 11117936; native preflight stopped at
+`Expected target-only window`. The later direct REST response reported an
+expired, unused window with an empty destination list. No new-instance
+migration was performed. These are developer-reported observations, not
+independent consensus verification.
+
+The public product now targets isolated, reusable workspaces under a shared
+permissionless hub, rather than a single fixed administrator. The proposed
+sandbox source and acceptance checklist do not establish compilation,
+deployment, real PQ signing or browser acceptance. Historical v1 contracts
+and evidence remain unchanged. See [Public sandbox specification](../contracts/specifications/PUBLIC_SANDBOX.md).
