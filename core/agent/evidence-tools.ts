@@ -38,16 +38,19 @@ export function savedEvidenceReader(load:SavedLoader):EvidenceReader {
     };
 }
 /** Explicit fresh external capture. The caller retains the full report; no silent fallback. */
-export function freshEvidenceReader(retain:(report:string)=>void,emit:(event:unknown)=>void):EvidenceReader {
+export function freshEvidenceReader(retain:(report:string)=>void,emit:(event:unknown)=>void,signal?:AbortSignal):EvidenceReader {
+    const transport=signal?{fetch:((input,init)=>{signal.throwIfAborted();return fetch(input,{...init,signal:init?.signal?AbortSignal.any([signal,init.signal]):signal});}) satisfies typeof fetch}:{};
     return async (target):Promise<Evidence>=>{
+        signal?.throwIfAborted();
         if(target==='diana-foundry'){
-            const result=await runBoundedRpcOperation(DIANA_RPC,'diana-official',reader=>captureFoundryState(reader,FOUNDRY_RELEASE),emit,{maxRequests:60,deadlineMs:120000});
+            const result=await runBoundedRpcOperation(DIANA_RPC,'diana-official',reader=>captureFoundryState(reader,FOUNDRY_RELEASE),emit,{maxRequests:60,deadlineMs:120000,...transport});
             const raw=JSON.stringify(result,null,2)+'\n';
             if(new TextEncoder().encode(raw).length>131072)throw Error('Foundry evidence exceeds budget');
-            retain(raw);return foundryEvidence(result);
+            signal?.throwIfAborted();retain(raw);return foundryEvidence(result);
         }
         const req=request(target);
-        const result=await runBoundedRpcOperation(SNAPSHOT_PROVIDERS.official,'official',reader=>captureAuthorityReport(reader,req),emit);
+        const result=await runBoundedRpcOperation(SNAPSHOT_PROVIDERS.official,'official',reader=>captureAuthorityReport(reader,req),emit,transport);
+        signal?.throwIfAborted();
         const raw=serializeAuthorityReport(result);
         if(new TextEncoder().encode(raw).length>16*1024*1024)throw Error('Fresh evidence exceeds budget');
         retain(raw);
