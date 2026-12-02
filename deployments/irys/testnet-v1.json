@@ -1,0 +1,85 @@
+{
+  "browserAcceptance": false,
+  "files": [
+    {
+      "bytes": 110172,
+      "id": "3ivSunSPvjwyURbiGqjuTZTFhuW1j4N975RtbJbqCwXD",
+      "path": "assets/authority-uniswap-v3-factory-v1-CXRgNEZy.js",
+      "sha256": "f667dc97b4b0620a37ba18e44ce01d85d7086ba1f484fa156ffbcd663a127461"
+    },
+    {
+      "bytes": 245414,
+      "id": "8jQmQg4T8QdpdRbaMHugbzb4iTGCzrnqNdatVi6Bfg6R",
+      "path": "assets/authority-usdc-v1-Dn2K2QXe.js",
+      "sha256": "a37dcc6c0592993ea9ccdf8959eb9417b084330e517586a4ca22fda0562bf5ce"
+    },
+    {
+      "bytes": 101744,
+      "id": "ETd5rRh7zfMCCxqSPkbWeKggDQuNHWjffQVxZu99TcFn",
+      "path": "assets/authority-weth-v1--QznMUsc.js",
+      "sha256": "d5d686623b03644022c92962b53d8edcec6dbb7f5a94c14fcdff4671c2cfdc8d"
+    },
+    {
+      "bytes": 121862,
+      "id": "ATNStji2J9JJ8S533mcJox6B9mYu9urKRosEVPiLbsnb",
+      "path": "assets/authorization-v1-observations-Bzca0Wjw.js",
+      "sha256": "9c167075c2b6fec41d39b19fd9e61f196059698bf979a71bfa0ce718272c4458"
+    },
+    {
+      "bytes": 344666,
+      "id": "9ETeLUVAvAd7kuNoYSY2Ghe5ZADhCfAPZ2XTmNhbLYVF",
+      "path": "assets/concordium-sdk-bvI7AVD1.js",
+      "sha256": "147af1ef4043c303aeb118d7f856339601ae707472f4db07309b84ad3d796e9e"
+    },
+    {
+      "bytes": 34547,
+      "id": "7JC2KWKb5MYep4VAZJ1jpbQVUicu5rLjbSC1c2S8TEq2",
+      "path": "assets/index-3MlIG6ie.css",
+      "sha256": "c2270deafcc2a3e5b6857ed5420d853e04705fe7ed4b60ce3a7a8d25bc9d8a0a"
+    },
+    {
+      "bytes": 397479,
+      "id": "3TgpeR4KfzugoHb5AosDtKs7Kse2YqFqUqxLqD3c91WZ",
+      "path": "assets/index-DUcal3cK.js",
+      "sha256": "f8437990b94808c7398710b46a78225651b74769c44c2c39b3821c059e5b04ad"
+    },
+    {
+      "bytes": 543,
+      "id": "Ee2gha1rMLVXbo7KmNcnx4ri1pskoe3JgoNvJtBypwqB",
+      "path": "assets/saved-CidguiLx.js",
+      "sha256": "376d9488327fc40c5c4fb412ca0c2e96758c37a10e02dc1b6e00ef22987414b9"
+    },
+    {
+      "bytes": 69,
+      "id": "J6j2N9b9LyNRGvcVtKP8poxtbJDek4nYGwtkSd6NCztK",
+      "path": "assets/schema-BpiIK34t.js",
+      "sha256": "0335b107c1c8c913418816373a458778b32c1797f470c587a09ba2f1eb7e5715"
+    },
+    {
+      "bytes": 764641,
+      "id": "99Sm7dUaUtDpG9fKXCSfLYw8BVxVuHXiiQCkS6Xat2nE",
+      "path": "assets/schema-D6t2OdQw.js",
+      "sha256": "062c6cb1b8d7a5c931662925cf42b3c5b3cefc10a57fe6123fedbb70d981bafe"
+    },
+    {
+      "bytes": 436,
+      "id": "9RMgSrtYGCMg2p5bNGhQVkMuPsk6xodDMFgVVbmgcnQQ",
+      "path": "assets/vigiver-mark-BPo2qg-A.svg",
+      "sha256": "42b2e948adf833ce96382d7233ce12f8fe8b5789853318b0252b4a23a8feab5d"
+    },
+    {
+      "bytes": 596,
+      "id": "EHcg8La1rhyXnyjysRTUDSKQtxPh9TxDcmVvoMBFRJg9",
+      "path": "index.html",
+      "sha256": "c09d71553d88a4702d1174613b98273eb289497ff5dbef72e6934872d1f1b498"
+    }
+  ],
+  "gatewayVerified": true,
+  "manifestId": "GtNmfzjLyLc7WTXskAprNyBUfzW8KdENLWfN2AE6kXKD",
+  "node": "https://devnet.irys.xyz",
+  "paymentChainId": 421614,
+  "publisher": "0xeec6cb366b536c41d0d869e4bfc60723566debb9",
+  "schema": "vigiver-irys-testnet-release-v1",
+  "sourceRevision": "9d218c1fd7c1c8b9b0d7e4eefd003587f18b5ab5",
+  "url": "https://gateway.irys.xyz/GtNmfzjLyLc7WTXskAprNyBUfzW8KdENLWfN2AE6kXKD/"
+}
