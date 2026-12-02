@@ -1,0 +1,802 @@
+{
+  "schema": "vigiver-public-sandbox-release-v1",
+  "chainId": 9800,
+  "address": "0xb5478767e87401f9d7526696b38d92a02c057d43",
+  "sourceRevision": "a977e0934c669059e071ec58ade67387b1132890",
+  "deploymentSender": "0x09e5bbaa835e19646957f4d08abe73ea7f5ba26a",
+  "transactionHash": "0xe6add2a72124503f11842f0197c1a84e02773ad49df958525c024ec9e578a73a",
+  "blockNumber": "11122637",
+  "blockHash": "0x02925280c68f2fb03a5647a0de81c8b636cdf2b26afd5eea426a649790012a79",
+  "runtimeKeccak256": "0x64aa5b9ab78cbed31bfc2a319a1c6f0efef18c2efc5e610716f2a76d2a84361a",
+  "runtimeSha256": "0xe285821bf93b24c0466601d303b8b335c78633afff75bcb89990f30a4d14773e",
+  "hubAbi": [
+    {
+      "type": "constructor",
+      "inputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "DIANA_CHAIN_ID",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "MAX_VALIDITY_INTERVAL",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "RELEASE_CONTROL",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint8",
+          "internalType": "uint8"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "SET_PARAMETER",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint8",
+          "internalType": "uint8"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "activate",
+      "inputs": [
+        {
+          "name": "user",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "expectedKeyHash",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        }
+      ],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "createWorkspace",
+      "inputs": [
+        {
+          "name": "initialParameter",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "address",
+          "internalType": "address"
+        }
+      ],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "execute",
+      "inputs": [
+        {
+          "name": "e",
+          "type": "tuple",
+          "internalType": "struct AuthorizationMessage.Envelope",
+          "components": [
+            {
+              "name": "chainId",
+              "type": "uint256",
+              "internalType": "uint256"
+            },
+            {
+              "name": "controller",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "authority",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "executor",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "target",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "action",
+              "type": "uint8",
+              "internalType": "uint8"
+            },
+            {
+              "name": "argument",
+              "type": "uint256",
+              "internalType": "uint256"
+            },
+            {
+              "name": "value",
+              "type": "uint256",
+              "internalType": "uint256"
+            },
+            {
+              "name": "expectedState",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            },
+            {
+              "name": "keyHash",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            },
+            {
+              "name": "policyEpoch",
+              "type": "uint256",
+              "internalType": "uint256"
+            },
+            {
+              "name": "nonce",
+              "type": "uint256",
+              "internalType": "uint256"
+            },
+            {
+              "name": "validAfter",
+              "type": "uint64",
+              "internalType": "uint64"
+            },
+            {
+              "name": "validBefore",
+              "type": "uint64",
+              "internalType": "uint64"
+            },
+            {
+              "name": "evidenceHash",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            }
+          ]
+        },
+        {
+          "name": "signature",
+          "type": "bytes",
+          "internalType": "bytes"
+        }
+      ],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "stateCommitment",
+      "inputs": [
+        {
+          "name": "user",
+          "type": "address",
+          "internalType": "address"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "targetOf",
+      "inputs": [
+        {
+          "name": "user",
+          "type": "address",
+          "internalType": "address"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "",
+          "type": "address",
+          "internalType": "address"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "workspace",
+      "inputs": [
+        {
+          "name": "user",
+          "type": "address",
+          "internalType": "address"
+        }
+      ],
+      "outputs": [
+        {
+          "name": "result",
+          "type": "tuple",
+          "internalType": "struct PublicResilienceSandbox.WorkspaceView",
+          "components": [
+            {
+              "name": "target",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "owner",
+              "type": "address",
+              "internalType": "address"
+            },
+            {
+              "name": "parameter",
+              "type": "uint256",
+              "internalType": "uint256"
+            },
+            {
+              "name": "keyHash",
+              "type": "bytes32",
+              "internalType": "bytes32"
+            },
+            {
+              "name": "policyEpoch",
+              "type": "uint256",
+              "internalType": "uint256"
+            },
+            {
+              "name": "nextNonce",
+              "type": "uint256",
+              "internalType": "uint256"
+            },
+            {
+              "name": "protectedMode",
+              "type": "bool",
+              "internalType": "bool"
+            }
+          ]
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "event",
+      "name": "AuthorizationExecuted",
+      "inputs": [
+        {
+          "name": "authorizationId",
+          "type": "bytes32",
+          "indexed": true,
+          "internalType": "bytes32"
+        },
+        {
+          "name": "user",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "executor",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "target",
+          "type": "address",
+          "indexed": false,
+          "internalType": "address"
+        },
+        {
+          "name": "action",
+          "type": "uint8",
+          "indexed": false,
+          "internalType": "uint8"
+        },
+        {
+          "name": "nonce",
+          "type": "uint256",
+          "indexed": false,
+          "internalType": "uint256"
+        },
+        {
+          "name": "policyEpoch",
+          "type": "uint256",
+          "indexed": false,
+          "internalType": "uint256"
+        },
+        {
+          "name": "evidenceHash",
+          "type": "bytes32",
+          "indexed": false,
+          "internalType": "bytes32"
+        }
+      ],
+      "anonymous": false
+    },
+    {
+      "type": "event",
+      "name": "ProtectionEnabled",
+      "inputs": [
+        {
+          "name": "user",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "target",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "keyHash",
+          "type": "bytes32",
+          "indexed": false,
+          "internalType": "bytes32"
+        },
+        {
+          "name": "policyEpoch",
+          "type": "uint256",
+          "indexed": false,
+          "internalType": "uint256"
+        }
+      ],
+      "anonymous": false
+    },
+    {
+      "type": "event",
+      "name": "ProtectionReleased",
+      "inputs": [
+        {
+          "name": "user",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "target",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "policyEpoch",
+          "type": "uint256",
+          "indexed": false,
+          "internalType": "uint256"
+        }
+      ],
+      "anonymous": false
+    },
+    {
+      "type": "event",
+      "name": "WorkspaceCreated",
+      "inputs": [
+        {
+          "name": "user",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "target",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "initialParameter",
+          "type": "uint256",
+          "indexed": false,
+          "internalType": "uint256"
+        }
+      ],
+      "anonymous": false
+    },
+    {
+      "type": "error",
+      "name": "AuthorizationNotActive",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "ExpectedStateMismatch",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "InvalidAuthority",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "InvalidAuthorization",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "InvalidNetwork",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "InvalidOperation",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "InvalidPqcKeyStatusResponse",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "InvalidPqcResponse",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "InvalidSignature",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "InvalidTransition",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "InvalidValidityInterval",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "KeyCommitmentMismatch",
+      "inputs": [
+        {
+          "name": "expected",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        },
+        {
+          "name": "actual",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        }
+      ]
+    },
+    {
+      "type": "error",
+      "name": "KeyNotRegistered",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "PossessionNotProven",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "PqcCallFailed",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "PqcKeyStatusCallFailed",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "ReentrantExecution",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "UnknownWorkspace",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "UnsupportedAlgorithm",
+      "inputs": [
+        {
+          "name": "algorithmId",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ]
+    },
+    {
+      "type": "error",
+      "name": "WorkspaceExists",
+      "inputs": []
+    }
+  ],
+  "targetAbi": [
+    {
+      "type": "constructor",
+      "inputs": [
+        {
+          "name": "user",
+          "type": "address",
+          "internalType": "address"
+        },
+        {
+          "name": "initialParameter",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "enableProtection",
+      "inputs": [
+        {
+          "name": "expectedKeyHash",
+          "type": "bytes32",
+          "internalType": "bytes32"
+        }
+      ],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "i_hub",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "address",
+          "internalType": "address"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "i_user",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "address",
+          "internalType": "address"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "owner",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "address",
+          "internalType": "address"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "parameter",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ],
+      "stateMutability": "view"
+    },
+    {
+      "type": "function",
+      "name": "restoreConventionalControl",
+      "inputs": [],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "function",
+      "name": "setParameter",
+      "inputs": [
+        {
+          "name": "newValue",
+          "type": "uint256",
+          "internalType": "uint256"
+        }
+      ],
+      "outputs": [],
+      "stateMutability": "nonpayable"
+    },
+    {
+      "type": "event",
+      "name": "OwnershipTransferred",
+      "inputs": [
+        {
+          "name": "previousOwner",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        },
+        {
+          "name": "newOwner",
+          "type": "address",
+          "indexed": true,
+          "internalType": "address"
+        }
+      ],
+      "anonymous": false
+    },
+    {
+      "type": "event",
+      "name": "ParameterUpdated",
+      "inputs": [
+        {
+          "name": "previousValue",
+          "type": "uint256",
+          "indexed": false,
+          "internalType": "uint256"
+        },
+        {
+          "name": "newValue",
+          "type": "uint256",
+          "indexed": false,
+          "internalType": "uint256"
+        }
+      ],
+      "anonymous": false
+    },
+    {
+      "type": "error",
+      "name": "InvalidTransition",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "InvalidUser",
+      "inputs": []
+    },
+    {
+      "type": "error",
+      "name": "UnauthorizedOwner",
+      "inputs": []
+    }
+  ],
+  "targetRuntimeTemplate": "0x608060405234801561000f575f5ffd5b506004361061007a575f3560e01c80638da5cb5b116100585780638da5cb5b146100df578063ad4d4e29146100f1578063d18121a614610108578063f5321e7f1461011b575f5ffd5b80633aa0d9c91461007e5780634ca41adf146100c257806382a77b25146100d7575b5f5ffd5b6100a57f000000000000000000000000000000000000000000000000000000000000000081565b6040516001600160a01b0390911681526020015b60405180910390f35b6100d56100d0366004610467565b610142565b005b6100d56102e6565b5f546100a5906001600160a01b031681565b6100fa60015481565b6040519081526020016100b9565b6100d5610116366004610467565b6103f8565b6100a57f000000000000000000000000000000000000000000000000000000000000000081565b5f546001600160a01b0316331461016c5760405163de271cf560e01b815260040160405180910390fd5b5f547f00000000000000000000000000000000000000000000000000000000000000006001600160a01b039081169116146101ba5760405163a6532e5d60e01b815260040160405180910390fd5b5f80546001600160a01b037f000000000000000000000000000000000000000000000000000000000000000081166001600160a01b03199092168217835560405191927f0000000000000000000000000000000000000000000000000000000000000000909116917f8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e09190a360405163213d555760e11b81526001600160a01b037f000000000000000000000000000000000000000000000000000000000000000081166004830152602482018390527f0000000000000000000000000000000000000000000000000000000000000000169063427aaaae906044015f604051808303815f87803b1580156102cd575f5ffd5b505af11580156102df573d5f5f3e3d5ffd5b5050505050565b336001600160a01b037f00000000000000000000000000000000000000000000000000000000000000001614158061034c57505f547f00000000000000000000000000000000000000000000000000000000000000006001600160a01b03908116911614155b1561036a5760405163de271cf560e01b815260040160405180910390fd5b5f80546001600160a01b037f000000000000000000000000000000000000000000000000000000000000000081166001600160a01b03199092168217835560405191927f0000000000000000000000000000000000000000000000000000000000000000909116917f8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e09190a3565b5f546001600160a01b031633146104225760405163de271cf560e01b815260040160405180910390fd5b600180549082905560408051828152602081018490527fa9ce654967207273eae9c1ebdee30071ab693d233e4b2deb44e35cb5ec5a3d71910160405180910390a15050565b5f60208284031215610477575f5ffd5b503591905056fea26469706673582212207f0943a73c290d9ace483f4e59ea3e4b5b2afccdac81d04a1efdf2502f28700564736f6c63430008270033",
+  "targetImmutableReferences": {
+    "44716": [
+      {
+        "start": 288,
+        "length": 32
+      },
+      {
+        "start": 368,
+        "length": 32
+      },
+      {
+        "start": 511,
+        "length": 32
+      },
+      {
+        "start": 605,
+        "length": 32
+      },
+      {
+        "start": 887,
+        "length": 32
+      }
+    ],
+    "44718": [
+      {
+        "start": 131,
+        "length": 32
+      },
+      {
+        "start": 455,
+        "length": 32
+      },
+      {
+        "start": 652,
+        "length": 32
+      },
+      {
+        "start": 753,
+        "length": 32
+      },
+      {
+        "start": 797,
+        "length": 32
+      },
+      {
+        "start": 943,
+        "length": 32
+      }
+    ]
+  },
+  "nativeAdmission": {
+    "result": "PASS",
+    "network": "qorechain-diana",
+    "observedAt": "2026-12-02T02:51:00.293079+00:00",
+    "transactionHash": "0xe6add2a72124503f11842f0197c1a84e02773ad49df958525c024ec9e578a73a",
+    "sender": "0x09e5bbaa835e19646957f4d08abe73ea7f5ba26a",
+    "contractAddress": "0xb5478767e87401f9d7526696b38d92a02c057d43",
+    "executionHeight": 11122637,
+    "executionBlockHash": "0x02925280c68f2fb03a5647a0de81c8b636cdf2b26afd5eea426a649790012a79",
+    "openingHeight": 11122602,
+    "expiryHeight": 11123602,
+    "windowDurationBlocks": 1000,
+    "windowMaxTransactions": 1,
+    "windowUsedTransactions": 1,
+    "windowMaximumUqor": "1000000",
+    "windowConsumedUqor": "597368",
+    "windowChargeUqor": "597368",
+    "openingGasUsed": "186775",
+    "gasLimit": 2986839,
+    "gasUsed": 2297569,
+    "effectiveGasPriceWei": "112500000000",
+    "receiptFeeWei": "258476512500000000",
+    "nativeTransactionValueWei": "0",
+    "currentWindowObservation": {
+      "found": true,
+      "live": false,
+      "opened_height": "11122602",
+      "expiry_height": "11123602",
+      "max_txs": "1",
+      "used_txs": "1",
+      "max_value": "1000000",
+      "used_value": "597368",
+      "remaining_blocks": "852",
+      "remaining_txs": "0",
+      "remaining_value": "402632",
+      "native_only": false,
+      "allowed_targets": [],
+      "validators": [],
+      "staking_validators": [],
+      "ibc_receivers": []
+    },
+    "transactionsBroadcast": 0
+  },
+  "trust": "rpc-observation",
+  "transactionsBroadcast": 0
+}
