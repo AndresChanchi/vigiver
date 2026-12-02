@@ -6,7 +6,7 @@
 
 [![Verification CI](https://github.com/AndresChanchi/vigiver/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AndresChanchi/vigiver/actions/workflows/ci.yml)
 
-**[Live demo (testnet)](https://gateway.irys.xyz/GtNmfzjLyLc7WTXskAprNyBUfzW8KdENLWfN2AE6kXKD/)** · [Demo video (link pending)](https://www.youtube.com/) · [Verification runs](https://github.com/AndresChanchi/vigiver/actions/workflows/ci.yml) · [Security assessment](docs/AUDIT.md)
+**[Live demo (testnet)](https://gateway.irys.xyz/GtNmfzjLyLc7WTXskAprNyBUfzW8KdENLWfN2AE6kXKD/)** · [Demo video](https://youtu.be/7J5DvJjp-K0) · [Verification runs](https://github.com/AndresChanchi/vigiver/actions/workflows/ci.yml) · [Security assessment](docs/AUDIT.md)
 
 Digital systems outlive their original security assumptions. A key, signature scheme or administrative policy that works today may fail tomorrow. Quantum computing is one example. Updating the infrastructure underneath a system does not automatically fix every older account, contract or application that depends on it.
 
