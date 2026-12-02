@@ -3,7 +3,7 @@
 Release operator, not a browser dependency. Publishes only the committed Vite
 product to Irys Devnet; pays with Arbitrum Sepolia ETH (421614). Devnet retention
 is not guaranteed. No private keys, passwords, build output or local journals
-belong in Git. Python 3.10+, curl, Foundry, Bun 1.4.5 and Node.js are required.
+belong in Git. Python 3.10+, curl, Foundry, Bun 1.4.5, mise and native Node.js 26.14.0 are required.
 
 The funding path signs with `cast mktx`, persists the transaction hash before
 broadcasting once, then verifies the mined transfer and registers the hash via
@@ -20,7 +20,8 @@ retry data upload; do not rerun an ambiguous publication automatically.
 ## Run from repository root
 
 ```bash
-(cd tools/irys-publisher && bun install --ignore-scripts && bun install --frozen-lockfile --ignore-scripts && bun audit --audit-level=moderate && python3 -m unittest -v && node --test test_signer.mjs)
+mise install node@26.14.0
+(cd tools/irys-publisher && bun install --ignore-scripts && bun install --frozen-lockfile --ignore-scripts && bun audit --audit-level=moderate && python3 -m unittest -v && mise exec node@26.14.0 -- node --test test_item_id.mjs test_signer.mjs)
 export IRYS_ADDRESS="$(cast wallet address --account vigiver-irys)"
 export IRYS_BUILD_DIR="$HOME/vigiver-tools/irys-release-$(date +%s)"
 python3 tools/irys-publisher/publisher.py build "$IRYS_BUILD_DIR"
@@ -52,3 +53,26 @@ The HTTP operator uses curl (as in the successful manual checks), reports the ex
 `csv-parse` and `ws` are pinned to 7.0.2 and 8.23.0 respectively for the advisories observed on 2 December 2026. The SDK still includes legacy `elliptic` (GHSA-848j-6mx2-7j84, no published fix verified); this remains visible in the full audit. The signing adapter uses Ethers 6 rather than the SDK's legacy Ethereum signer. This reduces exposure but is not a claim that the dependency tree is vulnerability-free. Stop on any moderate or higher advisory, unexpected low advisory, failed test, or unexpected signer. Use only a dedicated testnet key.
 
 The release follows the immutable folder-manifest approach documented in [Sovereign Account](https://github.com/AndresChanchi/sovereign-account/blob/main/site/scripts/deploy.ts), retaining an individual data-item journal and recording each signed ID before upload. No mutable pointer is created.
+
+## Data-item IDs and storage preflight
+
+The locked `@irys/bundles@0.0.3` uses Base58(SHA-256(rawSignature)), not
+43-character Base64URL IDs. See [the matching SDK source](https://github.com/Irys-xyz/bundles/blob/287a1db8c21b669c1f23d112da0d60ce2c6de0ea/src/DataItem.ts). The publisher binds each ID to its signature hash and independently runs SDK signature verification before any transmission. Verification accepts only Base58 encodings of exactly 32 bytes. The manifest budget uses 44-character placeholder IDs. The 25% reserve is a funding target, not an additional mandatory deposit; existing credit must cover the conservative quote and the signed-item quote before transmission, and both checks respect the approved cap.
+
+A successful funding journal is retained. Do not fund again to fix local
+signing. No upload journal is created until the whole batch has been signed
+and checked. A failure after journal creation requires reconciliation, not a
+blind retry. The SDK integration test uses an ephemeral wallet and sends no
+transactions or uploads.
+
+## Native Node runtime
+
+Bun remains the package manager. The Irys publisher uses native Node.js 26.14.0
+(through `mise exec` only, without changing global tool settings). A shell alias,
+shim or Bun's Node compatibility REPL is not equivalent to `node --test`. The
+operator resolves and validates the actual Node executable, runs the offline
+SDK tests with it before requesting a real password, and uses that exact
+executable for publication. The JavaScript entry point also rejects the wrong
+runtime. If the offline gate fails, do not fund again or publish. The tests
+cover Base58 data-item and manifest identifiers and signatures with an ephemeral
+account; no upload or funding is performed.

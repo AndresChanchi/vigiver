@@ -1,9 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Wallet, verifyMessage } from 'ethers';
+import { Wallet, verifyMessage, hexlify } from 'ethers';
 import { dataSigner, openWallet, createUploader } from './signer.mjs';
+import { matchesItemId } from './item-id.mjs';
 // Ephemeral test account; no network, upload or funding.
 test('Foundry-style keystore without address and EIP-191 data item signer', async()=>{
+    assert.equal(process.versions.bun,undefined,'Run with native Node.js, not Bun');
     const wallet=Wallet.createRandom();
     const password='offline-test-only';
     const json=JSON.parse(await wallet.encrypt(password));
@@ -14,13 +16,22 @@ test('Foundry-style keystore without address and EIP-191 data item signer', asyn
     assert.equal(signer.publicKey.length,65);
     const signature=await signer.sign(message);
     assert.equal(signature.length,65);
-    assert.equal(verifyMessage(message,signature),wallet.address);
-    assert.notEqual(verifyMessage(Buffer.from('changed'),signature),wallet.address);
+    assert.equal(verifyMessage(message,hexlify(signature)),wallet.address);
+    assert.notEqual(verifyMessage(Buffer.from('changed'),hexlify(signature)),wallet.address);
     const irys=await createUploader(restored);
     const tx=irys.createTransaction(message,{tags:[{name:'Content-Type',value:'text/plain'}]});
     await tx.sign();
-    assert.match(tx.id,/^[A-Za-z0-9_-]{43}$/);
+    assert.equal(matchesItemId(tx.id,tx.rawSignature),true);
+    console.log('Offline SDK Base58 ID:',tx.id,'length:',tx.id.length);
+    assert.equal(matchesItemId('0'+tx.id.slice(1),tx.rawSignature),false);
+    assert.equal(verifyMessage(await tx.getSignatureData(),hexlify(tx.rawSignature)),wallet.address);
     assert.equal(await tx.isValid(),true);
+    const manifest=Buffer.from(JSON.stringify({manifest:'irys/paths',version:'0.1.0',paths:{'index.html':{id:tx.id}},index:{path:'index.html'}}));
+    const manifestTx=irys.createTransaction(manifest,{tags:[{name:'Type',value:'manifest'},{name:'Content-Type',value:'application/x.irys-manifest+json'}]});
+    await manifestTx.sign();
+    assert.equal(matchesItemId(manifestTx.id,manifestTx.rawSignature),true);
+    assert.equal(verifyMessage(await manifestTx.getSignatureData(),hexlify(manifestTx.rawSignature)),wallet.address);
+    assert.equal(await manifestTx.isValid(),true);
     await assert.rejects(irys.tokenConfig.createTx(),/disabled/);
     await assert.rejects(irys.tokenConfig.sendTx(),/disabled/);
 });

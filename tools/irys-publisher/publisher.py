@@ -19,11 +19,23 @@ CHAIN = 421614
 TOKEN = 'arbitrum'
 RECEIVER = '0x853758425e953739f5438fd6fd0efe04a477b039'
 ACCOUNT = 'vigiver-irys'
+NODE_VERSION = '26.14.0'
 STATE = Path.home() / '.local/state/vigiver/irys'
 HERE = Path(__file__).resolve().parent
 ADDRESS = re.compile(r'0x[0-9a-fA-F]{40}\Z')
 HASH = re.compile(r'0x[0-9a-fA-F]{64}\Z')
-ID = re.compile(r'[A-Za-z0-9_-]{43}\Z')
+BASE58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'
+
+def valid_item_id(value):
+    if not isinstance(value, str) or not 32 <= len(value) <= 44:
+        return False
+    n = 0
+    for char in value:
+        if char not in BASE58:
+            return False
+        n = n * 58 + BASE58.index(char)
+    leading = len(value) - len(value.lstrip('1'))
+    return leading + (n.bit_length() + 7) // 8 == 32
 SAFE_PATH = re.compile(r'(?:index\.html|assets/[A-Za-z0-9_.-]+\.(?:js|css|svg))\Z')
 
 
@@ -34,6 +46,25 @@ def require(ok, why):
 
 def command(*args, cwd=None):
     return subprocess.check_output(args, cwd=cwd, text=True).strip()
+
+
+def node_runtime():
+    # Resolve the actual executable, not a shell alias, shim or Bun's node compatibility mode.
+    probe = 'JSON.stringify({node:process.versions.node,bun:process.versions.bun??null,release:process.release.name,path:process.execPath})'
+    info = json.loads(command('mise', 'exec', 'node@'+NODE_VERSION, '--', 'node', '-p', probe))
+    require(isinstance(info, dict) and info.get('node') == NODE_VERSION and info.get('bun', 'missing') is None and info.get('release') == 'node',
+            'Expected native Node.js '+NODE_VERSION+' via mise; Bun compatibility mode is not supported')
+    require(isinstance(info.get('path'), str), 'Missing Node executable')
+    exe = Path(info['path'])
+    require(exe.is_absolute() and exe.is_file() and os.access(exe, os.X_OK), 'Invalid Node executable')
+    return str(exe)
+
+
+def node_selftest():
+    node = node_runtime()
+    subprocess.run([node, '--test', 'test_item_id.mjs', 'test_signer.mjs'], cwd=HERE,
+                   stdin=subprocess.DEVNULL, check=True, timeout=180)
+    return node
 
 
 def integer(v):
@@ -178,7 +209,7 @@ def manifest(paths):
 def budget(files, quote):
     # Per-file prices, plus conservative data-item overhead and a manifest.
     # Quote is an estimate, not a protocol guarantee; retain 25% headroom.
-    sample = manifest({f['path']:'A'*43 for f in files})
+    sample = manifest({f['path']:'A'*44 for f in files})
     msize = len(json.dumps(sample,separators=(',',':')).encode())
     total = sum(quote(f['bytes']+2048) for f in files) + quote(msize+2048)
     return total, (total*125+99)//100
@@ -257,18 +288,21 @@ def reconcile(user):
 
 
 def upload(folder,user,cap):
-    record=checked(folder)
-    p=prepare(folder,user)
-    require(p['depositWei']==0 and p['targetCreditWei']<=cap,'Insufficient Irys credit or approved upload cap')
+    checked(folder)
     # Prevent a second upload from an ambiguous prior submission.
     run=folder.with_name(folder.name+'.upload.json')
     require(not run.exists(),'Upload journal already exists; inspect it before any repeat')
+    # No real key, quote or transmission until the installed SDK passes offline tests.
+    node=node_selftest()
+    p=prepare(folder,user)
+    # The 25% reserve is a funding target, not a mandatory extra deposit.
+    require(p['loadedWei']>=p['estimatedStorageWei'] and p['targetCreditWei']<=cap,'Insufficient Irys credit or approved upload cap')
     keyfile=Path.home()/'.foundry/keystores'/ACCOUNT
     require(keyfile.is_file() and not keyfile.is_symlink() and keyfile.stat().st_mode&0o077==0,'Keystore not private')
     require(input('Type UPLOAD to publish this exact public build: ')=='UPLOAD','Cancelled')
     password=getpass.getpass('Keystore password: ')
     try:
-        subprocess.run(['node',str(HERE/'upload.mjs'),str(folder),str(meta(folder)),user,str(keyfile),str(run),str(cap)],input=password.encode(),check=True)
+        subprocess.run([node,str(HERE/'upload.mjs'),str(folder),str(meta(folder)),user,str(keyfile),str(run),str(cap)],input=password.encode(),check=True)
     finally:
         del password
 
@@ -279,8 +313,9 @@ def verify(folder):
     require(journal_path.is_file(), 'No upload journal; publish successfully before verifying')
     uploaded=json.loads(journal_path.read_text())
     mid=uploaded['manifestId']
-    require(uploaded['sourceRevision']==record['sourceRevision'] and ID.fullmatch(mid),'Manifest missing or wrong release')
+    require(uploaded['sourceRevision']==record['sourceRevision'] and valid_item_id(mid),'Manifest missing or wrong release')
     require(uploaded['state']=='uploaded' and set(uploaded['items'])=={f['path'] for f in record['files']},'Incomplete upload')
+    require(all(valid_item_id(item.get('id')) for item in uploaded['items'].values()), 'Invalid file data-item ID')
     # Try public gateway candidates; verify every path plus the index URL with a trailing slash.
     def gateway_bytes(url,expected):
         data, mime = curl_request(url, limit=expected['bytes']+1, redirects=True)
