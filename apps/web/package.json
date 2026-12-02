@@ -11,7 +11,8 @@
   },
   "dependencies": {
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "@concordium/web-sdk": "11.1.1"
   },
   "devDependencies": {
     "@types/react": "19.3.3",
@@ -19,5 +20,8 @@
     "typescript": "7.0.2",
     "vite": "8.4.0"
   },
-  "trustedDependencies": []
+  "trustedDependencies": [],
+  "overrides": {
+    "uuid": "11.1.1"
+  }
 }
