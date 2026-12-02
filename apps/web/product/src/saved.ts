@@ -1,0 +1,3 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+const sources={usdc:()=>import('../../../../core/investigation/evidence/arbitrum-sepolia/authority-usdc-v1.json?raw'),weth:()=>import('../../../../core/investigation/evidence/arbitrum-sepolia/authority-weth-v1.json?raw'),'uniswap-v3-factory':()=>import('../../../../core/investigation/evidence/arbitrum-sepolia/authority-uniswap-v3-factory-v1.json?raw'),'diana-reference':()=>import('../../../../core/investigation/evidence/diana/authorization-v1-observations.json?raw')};
+export async function loadSavedRaw(id:string):Promise<string>{if(!Object.hasOwn(sources,id))throw Error('unsupported-target');return (await sources[id as keyof typeof sources]()).default;}
