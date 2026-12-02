@@ -1,0 +1,46 @@
+# Irys Devnet publication
+
+Release operator, not a browser dependency. Publishes only the committed Vite
+product to Irys Devnet; pays with Arbitrum Sepolia ETH (421614). Devnet retention
+is not guaranteed. No private keys, passwords, build output or local journals
+belong in Git. Python 3.10+, Foundry, Bun 1.4.5 and Node.js are required.
+
+The funding path signs with `cast mktx`, persists the transaction hash before
+broadcasting once, then verifies the mined transfer and registers the hash via
+`POST /account/balance/arbitrum` (Irys SDK funding implementation). Never repeat
+funding if a journal exists; reconcile the recorded hash. This is a deposit, not
+an L2/L3 bridge. The recipient is pinned to the observed `/info` response.
+
+`upload.mjs` uses the official version-pinned modular SDK. It reads the encrypted
+Foundry keystore, receives the password on stdin from Python's hidden prompt,
+and keeps decrypted key material only in the publisher process's memory. The
+script never prints it. Use a dedicated testnet account. The SDK may internally
+retry data upload; do not rerun an ambiguous publication automatically.
+
+## Run from repository root
+
+```bash
+(cd tools/irys-publisher && bun install --ignore-scripts && bun install --frozen-lockfile --ignore-scripts && bun audit --audit-level=low && python3 -m unittest -v)
+export IRYS_ADDRESS="$(cast wallet address --account vigiver-irys)"
+export IRYS_BUILD_DIR="$HOME/vigiver-tools/irys-release-$(date +%s)"
+python3 tools/irys-publisher/publisher.py build "$IRYS_BUILD_DIR"
+python3 tools/irys-publisher/publisher.py prepare "$IRYS_BUILD_DIR"
+# After reviewing the plan, explicitly choose a spending cap in wei.
+python3 tools/irys-publisher/publisher.py fund "$IRYS_BUILD_DIR" --max-wei 500000000000000
+python3 tools/irys-publisher/publisher.py reconcile
+python3 tools/irys-publisher/publisher.py upload "$IRYS_BUILD_DIR" --max-wei 500000000000000
+python3 tools/irys-publisher/publisher.py verify "$IRYS_BUILD_DIR"
+```
+
+The cap covers the deposit plus maximum specified gas for `fund`, and the
+estimated reserved storage cost for `upload` (not a protocol-level spend limit
+on the preloaded credit). `prepare` checks balances, live node receiver and
+network. Per-item prices include conservative 2048-byte overhead and a 25%
+reserve; final actual charges may differ. If funds already suffice, skip
+funding/reconciliation. An upload may take time to propagate; rerun only
+`verify` while waiting. Verification checks all file hashes and MIME types at
+both manifest paths and the index URL. Browser acceptance (including QoreX on
+the new origin and RPC CORS) remains manual. The generated `.release.json` is
+public evidence; copy it into `deployments/irys/testnet-v1.json` only after PASS.
+
+References: [Irys SDK](https://github.com/Irys-xyz/js-sdk), [funding source](https://github.com/Irys-xyz/js-sdk/blob/master/packages/upload-core/src/fund.ts), [manifest source](https://github.com/Irys-xyz/js-sdk/blob/master/packages/upload-node/src/upload.ts), [Arbitrum chain information](https://docs.arbitrum.io/chain-info).
