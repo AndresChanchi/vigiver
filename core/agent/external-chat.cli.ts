@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 import {readFileSync,statSync} from 'node:fs';
-import {DEMO_IDS,type DemoId} from './review-session.ts';
+import {isSavedDemoId,type DemoId} from './review-session.ts';
 import {savedChatContext} from './public-review-context.ts';
 import {applyAnalysisDecision,renderChatContext} from './chat-context.ts';
 import {loadSavedReview} from './saved-review-loader.ts';
 const usage='Usage: --context ID [en|es] | --apply ID DECISION_JSON';
 async function main(){
     const [mode,id,arg,...rest]=process.argv.slice(2);
-    if(rest.length||!DEMO_IDS.includes(id as DemoId)||!['--context','--apply'].includes(mode??''))throw Error(usage);
+    if(rest.length||!isSavedDemoId(id)||!['--context','--apply'].includes(mode??''))throw Error(usage);
     if(mode==='--context'&&arg!==undefined&&!['en','es'].includes(arg))throw Error(usage);
     if(mode==='--apply'&&!arg)throw Error(usage);
     const {packet,reader}=await savedChatContext(id as DemoId,loadSavedReview);

@@ -1,11 +1,28 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 // Planner output is untrusted. Only trusted application adapters read evidence.
-export const DEMO_IDS = ['usdc', 'weth', 'uniswap-v3-factory', 'diana-reference'] as const;
+export const SAVED_DEMO_IDS = [
+    'usdc',
+    'weth',
+    'uniswap-v3-factory',
+    'diana-reference',
+] as const;
+
+export type SavedDemoId = typeof SAVED_DEMO_IDS[number];
+
+export const DEMO_IDS = [
+    ...SAVED_DEMO_IDS,
+    'diana-foundry',
+] as const;
+
+export function isSavedDemoId(value: unknown): value is SavedDemoId {
+    return typeof value === 'string'
+        && SAVED_DEMO_IDS.some(id => id === value);
+}
 export type DemoId = typeof DEMO_IDS[number];
 export type Objective = Readonly<{target: DemoId; goal: 'review-administrative-protection'}>;
-export const REVIEW_PATHS = ['role-transfer-review','upgrade-authority-review','replacement-or-migration-review','reference-history-review'] as const;
+export const REVIEW_PATHS = ['role-transfer-review','upgrade-authority-review','replacement-or-migration-review','reference-history-review','ownership-migration-review','protected-operation-review'] as const;
 export type ReviewPath = typeof REVIEW_PATHS[number];
-export type Evidence = Readonly<{target: DemoId; commitment: string; scope: 'historical-reference' | 'external-read-only'; sourceMode: 'saved' | 'fresh'; paths: readonly ReviewPath[]}>;
+export type Evidence = Readonly<{target: DemoId; commitment: string; scope: 'historical-reference' | 'external-read-only' | 'controlled-testnet'; sourceMode: 'saved' | 'fresh'; paths: readonly ReviewPath[]}>;
 export type Tool = 'inspect-evidence' | ReviewPath | 'finish';
 export type SessionView = Readonly<{objective: Objective; evidence: Evidence | null; selected: readonly ReviewPath[]; allowedTools: readonly Tool[]; remainingSteps: number}>;
 export type Planner = (view: SessionView, signal: AbortSignal) => Promise<unknown>;
@@ -23,7 +40,11 @@ export function objectiveOf(input: unknown): Objective {
 function evidenceOf(input: unknown, target: DemoId): Evidence {
     const v = object(input);
     const reference = target === 'diana-reference';
-    if (Object.keys(v).length !== 5 || v.target !== target || typeof v.commitment !== 'string' || !hashPattern.test(v.commitment) || v.scope !== (reference ? 'historical-reference' : 'external-read-only') || !['saved','fresh'].includes(v.sourceMode as string) || !Array.isArray(v.paths) || v.paths.length<1 || v.paths.length>3 || new Set(v.paths).size!==v.paths.length || v.paths.some(p=>!REVIEW_PATHS.includes(p)) || (reference ? v.sourceMode!=='saved'||v.paths.length!==1||v.paths[0]!=='reference-history-review' : v.paths.includes('reference-history-review')||!v.paths.includes('replacement-or-migration-review'))) throw Error('Evidence boundary mismatch');
+    if (target==='diana-foundry') {
+        if(Object.keys(v).length!==5||v.target!==target||typeof v.commitment!=='string'||!hashPattern.test(v.commitment)||v.scope!=='controlled-testnet'||v.sourceMode!=='fresh'||!Array.isArray(v.paths)||v.paths.length!==1||!['ownership-migration-review','protected-operation-review'].includes(v.paths[0]))throw Error('Evidence boundary mismatch');
+        return Object.freeze({target,commitment:v.commitment,scope:'controlled-testnet',sourceMode:'fresh',paths:Object.freeze([...v.paths])}) as Evidence;
+    }
+    if (Object.keys(v).length !== 5 || v.target !== target || typeof v.commitment !== 'string' || !hashPattern.test(v.commitment) || v.scope !== (reference ? 'historical-reference' : 'external-read-only') || !['saved','fresh'].includes(v.sourceMode as string) || !Array.isArray(v.paths) || v.paths.length<1 || v.paths.length>3 || new Set(v.paths).size!==v.paths.length || v.paths.some(p=>!REVIEW_PATHS.includes(p)) || (reference ? v.sourceMode!=='saved'||v.paths.length!==1||v.paths[0]!=='reference-history-review' : v.paths.some(p=>['reference-history-review','ownership-migration-review','protected-operation-review'].includes(p))||!v.paths.includes('replacement-or-migration-review'))) throw Error('Evidence boundary mismatch');
     return Object.freeze({target, commitment: v.commitment, scope: v.scope, sourceMode:v.sourceMode, paths:Object.freeze([...v.paths])}) as Evidence;
 }
 function toolOf(input: unknown): Tool {
@@ -42,6 +63,7 @@ async function planWithDeadline(planner: Planner, view: SessionView): Promise<un
     finally {if(timer !== undefined) clearTimeout(timer);}
 }
 export function prepareReview(e: Evidence, selected: readonly ReviewPath[]) {
+    if(e.target==='diana-foundry')return {schema:'vigiver-agent-review-proposal-v1' as const,target:e.target,evidenceCommitment:e.commitment,scope:e.scope,status:'controlled-testnet-review',selectedPaths:[...selected],unreviewedPaths:e.paths.filter(p=>!selected.includes(p)),requiredChecks:['refresh-current-state','verify-current-authority-and-key','review-exact-operation','simulate-and-obtain-user-authorization','verify-postconditions'],attribution:'not-established' as const,executionAuthorized:false as const};
     const reference = e.target === 'diana-reference';
     return {schema:'vigiver-agent-review-proposal-v1' as const, target:e.target, evidenceCommitment:e.commitment, scope:e.scope, status:reference?'historical-demonstration-only':'investigation-required', selectedPaths:[...selected], unreviewedPaths:e.paths.filter(p=>!selected.includes(p)), requiredChecks:reference?['refresh-current-state','verify-current-authority-and-key','select-disposable-controlled-target','review-exact-operation','simulate-and-obtain-user-authorization','verify-postconditions']:['verify-runtime-and-permission-semantics','establish-authorities-and-bypasses','verify-chain-local-pqc-enforcement','evaluate-safe-migration','simulate-and-obtain-user-authorization','verify-postconditions'], attribution:'not-established' as const, executionAuthorized:false as const};
 }

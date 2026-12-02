@@ -5,6 +5,11 @@ import {ARBITRUM_SEPOLIA_CHAIN_ID,ARBITRUM_SEPOLIA_SOURCE,DEMO_TARGETS} from '..
 import {SNAPSHOT_PROVIDERS} from '../investigation/integration/arbitrum-control-snapshot.ts';
 import {runBoundedRpcOperation} from '../investigation/evm/bounded-rpc-operation.ts';
 import {sha256Text,type DemoId,type Evidence,type EvidenceReader} from './review-session.ts';
+import {captureFoundryState,checkFoundryEvidence,DIANA_RPC,type FoundryInvestigation} from '../investigation/integration/diana-foundry-state.ts';
+import {FOUNDRY_RELEASE} from '../investigation/integration/diana-foundry-release.ts';
+function foundryEvidence(result:FoundryInvestigation):Evidence{return {target:'diana-foundry',commitment:result.reportSha256,scope:'controlled-testnet',sourceMode:'fresh',paths:[result.report.finding==='ownership-migration-review'?'ownership-migration-review':'protected-operation-review']};}
+// Recorded fresh evidence can be reconstructed, but must not be used as current authorization.
+export function recordedFoundryEvidenceReader(raw:string):EvidenceReader{return async target=>{if(target!=='diana-foundry'||new TextEncoder().encode(raw).length>131072)throw Error('Invalid Foundry evidence input');return foundryEvidence(await checkFoundryEvidence(JSON.parse(raw),FOUNDRY_RELEASE));};}
 const checkpoint = Object.freeze({
     usdc:'0x6a94118985afa96d368a06edb3de06da4f76197728244b030be670578a7e0ec0',
     weth:'0x2a97bd8a7cceb6fb54d7407b4afc4152a8a53c59fa99448c646a72b48a9465ae',
@@ -19,6 +24,7 @@ function request(id: DemoId){
 /** Only the exact published checkpoint reports are accepted as saved demo evidence. */
 export function savedEvidenceReader(load:SavedLoader):EvidenceReader {
     return async (target):Promise<Evidence>=>{
+        if(target==='diana-foundry')throw Error('Foundry review requires explicit fresh capture or recorded evidence reader');
         const raw=await load(target);
         if(typeof raw!=='string'||new TextEncoder().encode(raw).length>16*1024*1024)throw Error('Saved evidence exceeds budget');
         const parsed:unknown=JSON.parse(raw);
@@ -34,6 +40,12 @@ export function savedEvidenceReader(load:SavedLoader):EvidenceReader {
 /** Explicit fresh external capture. The caller retains the full report; no silent fallback. */
 export function freshEvidenceReader(retain:(report:string)=>void,emit:(event:unknown)=>void):EvidenceReader {
     return async (target):Promise<Evidence>=>{
+        if(target==='diana-foundry'){
+            const result=await runBoundedRpcOperation(DIANA_RPC,'diana-official',reader=>captureFoundryState(reader,FOUNDRY_RELEASE),emit,{maxRequests:60,deadlineMs:120000});
+            const raw=JSON.stringify(result,null,2)+'\n';
+            if(new TextEncoder().encode(raw).length>131072)throw Error('Foundry evidence exceeds budget');
+            retain(raw);return foundryEvidence(result);
+        }
         const req=request(target);
         const result=await runBoundedRpcOperation(SNAPSHOT_PROVIDERS.official,'official',reader=>captureAuthorityReport(reader,req),emit);
         const raw=serializeAuthorityReport(result);

@@ -2,13 +2,16 @@
 import {savedEvidenceReader, type SavedLoader} from './evidence-tools.ts';
 import {assessDianaHistory} from '../investigation/integration/diana-assessment.ts';
 import type {AuthorityReport} from '../investigation/integration/authority-report.ts';
-import {objectiveOf, type DemoId} from './review-session.ts';
+import {objectiveOf, isSavedDemoId, type DemoId} from './review-session.ts';
 import {createAnalysisContext} from './chat-context.ts';
 
 /** Project verified public observations, excluding repeated raw bytecode.
  * Full original evidence remains available independently. Saved mode only. */
 export async function savedChatContext(target: DemoId, load: SavedLoader) {
     const objective = objectiveOf({target,goal:'review-administrative-protection'});
+    if (!isSavedDemoId(objective.target)) {
+        throw Error('Unsupported saved target');
+    }
     const raw = await load(objective.target);
     const reader = savedEvidenceReader(async id => {
         if (id !== objective.target) throw Error('Context target mismatch');

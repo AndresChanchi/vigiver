@@ -4,7 +4,7 @@ import {DEMO_IDS,referencePlanner,runReviewSession,type DemoId} from './review-s
 import {freshEvidenceReader,savedEvidenceReader} from './evidence-tools.ts';
 async function main(){
     const [mode,id,file,...rest]=process.argv.slice(2);
-    if(rest.length||!DEMO_IDS.includes(id as DemoId)||!['--saved','--fresh'].includes(mode??'')||(mode==='--saved'&&file!==undefined)||(mode==='--fresh'&&(!file||id==='diana-reference')))throw Error('Usage: --saved ID | --fresh EXTERNAL_ID NEW_EVIDENCE_FILE');
+    if(rest.length||!DEMO_IDS.includes(id as DemoId)||!['--saved','--fresh'].includes(mode??'')||(mode==='--saved'&&(file!==undefined||id==='diana-foundry'))||(mode==='--fresh'&&(!file||id==='diana-reference')))throw Error('Usage: --saved ID | --fresh EXTERNAL_OR_FOUNDRY_ID NEW_EVIDENCE_FILE');
     if(mode==='--fresh'&&existsSync(file!))throw Error('Output already exists; preserve saved evidence');
     const load=async(target:DemoId)=>{
         const url=new URL(target==='diana-reference'?'../investigation/evidence/diana/authorization-v1-observations.json':`../investigation/evidence/arbitrum-sepolia/authority-${target}-v1.json`,import.meta.url);

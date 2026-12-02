@@ -28,6 +28,24 @@ Evidence is revalidated and the review is reconstructed locally. Arbitrary
 chat prose is not parsed as instructions. No signing, registration, identity
 attribution, transaction preparation or broadcast occurs.
 
+## Fresh Diana Foundry review
+
+Run `make -C contracts export-abi` to check the pinned release. Then run:
+
+```bash
+bun core/agent/review-session.cli.ts --fresh diana-foundry /path/to/new-evidence.json
+```
+
+The reader checks current runtime commitments, target owner, parameter, immutable
+controller configuration, policy state, and both registered ML-DSA-87 keys
+at one rechecked block height. It retains raw public RPC evidence and returns
+a bounded migration or protected-operation review, never executable approval.
+Use `recordedFoundryEvidenceReader` to reconstruct the recorded review without
+network access; this does not authenticate consensus or establish fresh state.
+The historical reference remains separate. No wallet, signature, migration,
+transaction or new deployment. Fresh Foundry browser/model integration remains
+a separate gate.
+
 ## User-selected model (BYOK or local)
 
 The initial fetch adapter supports Groq strict JSON-schema-capable models and

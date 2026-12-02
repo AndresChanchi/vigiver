@@ -256,7 +256,8 @@ open. Agent attribution and product integration remain separate milestones.
 - [x] Verify creation transactions, runtime, initial state and native admission.
 - [x] Preserve a separate Foundry release manifest and verification commands.
 - [x] Generate reproducible public application ABI and deployment coordinates.
-- [ ] Integrate the independent instance into the controlled application workflow.
+- [x] Implement a bounded, read-only Foundry state investigation and connect it to the review session.
+- [ ] Confirm the fresh Foundry investigation on Diana and integrate the independent instance into the controlled execution workflow.
 
 The previously completed Phase 2 reference workflow remains historical.
 No additional QoreChain production contract is required for the controlled
