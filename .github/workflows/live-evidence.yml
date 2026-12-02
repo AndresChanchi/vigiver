@@ -1,0 +1,38 @@
+name: Live evidence (read only)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  reproduce:
+    name: Public RPC observations
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1
+        with:
+          version: v1.10.0
+          cache: false
+      - name: Restore pinned contracts
+        run: make -C contracts install
+      - name: Check network identities
+        run: make -C contracts network-check
+      - name: Reproduce historical authorization and observe independent instance
+        run: make -C contracts context-live
+      - name: Reproduce independent Foundry creation/admission
+        run: make -C contracts foundry-release-live
+      - name: Live evidence summary
+        run: |
+          echo '### Public RPC observations — PASS' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Historical reproduction and current reference observations only. Not a new transaction or independent consensus proof.' >> "$GITHUB_STEP_SUMMARY"

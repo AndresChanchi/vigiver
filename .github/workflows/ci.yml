@@ -1,0 +1,155 @@
+name: Verification CI
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  contracts:
+    name: Solidity / evidence
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1
+        with:
+          version: v1.10.0
+          cache: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: '1.4.5'
+      - name: Restore pinned Solidity dependencies
+        run: |
+          make -C contracts versions
+          make -C contracts install
+          git diff --exit-code -- contracts/foundry.toml contracts/soldeer.lock
+      - name: Format, lint, compile and CI profile
+        run: make -C contracts ci
+      - name: Deep fuzz and invariant profile
+        run: make -C contracts deep
+      - name: Deployment admission tests (offline)
+        run: make -C contracts deployment-tool-test
+      - name: Migration and public sandbox release tooling
+        run: |
+          python3 -m unittest discover -s contracts/script/verification -p 'test_diana_migrate.py' -v
+          python3 -m unittest discover -s contracts/script/verification -p 'test_public_sandbox_release.py' -v
+      - name: Saved authorization evidence
+        run: make -C contracts evidence-check
+      - name: Foundry release check and ABI export
+        run: make -C contracts export-abi
+      - name: Legacy browser harness compilation
+        run: make -C contracts browser-check
+      - name: Contract verification summary
+        run: |
+          echo '### Solidity and evidence — PASS' >> "$GITHUB_STEP_SUMMARY"
+          echo 'CI and deep profiles; deployment tooling, saved evidence, release/ABI and browser compilation. No live writes.' >> "$GITHUB_STEP_SUMMARY"
+
+  web:
+    name: Core / frontend / release bytes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1
+        with:
+          version: v1.10.0
+          cache: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: '1.4.5'
+      - name: Restore web dependencies
+        working-directory: apps/web
+        run: bun install --frozen-lockfile --ignore-scripts
+      - name: Portable core regression suite
+        run: VIGIVER_TEST_COMMITTED_CARD=1 bun test core/
+      - name: TypeScript and frontend tests
+        working-directory: apps/web
+        run: |
+          bun run typecheck
+          bun test product/tests/
+      - name: Web dependency audit
+        working-directory: apps/web
+        run: bun run audit
+      - name: Rebuild static application
+        working-directory: apps/web
+        run: bun run build --outDir "$RUNNER_TEMP/vigiver-build"
+      - name: Compare with published Irys bytes
+        run: |
+          python3 tools/irys-publisher/check_release.py "$RUNNER_TEMP/vigiver-build"
+          (cd "$RUNNER_TEMP/vigiver-build" && find . -type f -print0 | sort -z | xargs -0 sha256sum) > "$RUNNER_TEMP/vigiver-build.sha256"
+      - name: Upload reproducible static artifact
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: vigiver-static-build
+          path: |
+            ${{ runner.temp }}/vigiver-build/
+            ${{ runner.temp }}/vigiver-build.sha256
+          if-no-files-found: error
+          retention-days: 30
+      - name: Web verification summary
+        run: |
+          echo '### Core, frontend and exact published build — PASS' >> "$GITHUB_STEP_SUMMARY"
+          echo '[Verified release](https://gateway.irys.xyz/GtNmfzjLyLc7WTXskAprNyBUfzW8KdENLWfN2AE6kXKD/)' >> "$GITHUB_STEP_SUMMARY"
+          echo 'See job logs for counts and explicit optional fixture skips. Browser wallet acceptance is separate.' >> "$GITHUB_STEP_SUMMARY"
+
+  operators:
+    name: Concordium / Irys operators
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version: '1.4.5'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '26.14.0'
+          package-manager-cache: false
+      - name: Confirm native Node runtime
+        run: |
+          node -e 'if (process.versions.node !== "26.14.0" || process.versions.bun || process.release.name !== "node") process.exit(1)'
+          bun --version
+      - name: Concordium dependencies and audit
+        working-directory: tools/concordium-admin
+        run: |
+          bun install --frozen-lockfile --ignore-scripts
+          bun audit --audit-level=low
+      - name: Concordium offline tests
+        run: |
+          node --test tools/concordium-admin/admin.test.mjs tools/concordium-admin/sdk-signing.test.mjs
+          python3 tools/concordium-admin/admin.py --self-test
+      - name: Irys dependencies and audit
+        working-directory: tools/irys-publisher
+        run: |
+          bun install --frozen-lockfile --ignore-scripts
+          bun audit --audit-level=moderate
+      - name: Irys offline tests (ephemeral key only)
+        working-directory: tools/irys-publisher
+        run: |
+          python3 -m unittest -v
+          node --check upload.mjs
+          node --check signer.mjs
+          node --test test_item_id.mjs test_signer.mjs
+      - name: Operators verification summary
+        run: |
+          echo '### Concordium and Irys operators — PASS' >> "$GITHUB_STEP_SUMMARY"
+          echo 'No deployment, funding or anchoring. Irys residual low legacy advisory is documented; moderate or higher fails.' >> "$GITHUB_STEP_SUMMARY"
