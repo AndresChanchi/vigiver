@@ -131,7 +131,7 @@ export async function authorizationId(
 
     const digest = await crypto.subtle.digest(
         "SHA-256",
-        bytes,
+        Uint8Array.from(bytes),
     );
 
     return "0x" + Array.from(

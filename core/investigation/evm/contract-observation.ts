@@ -90,7 +90,7 @@ function toBytes(data: string): Uint8Array {
 }
 
 async function sha256(bytes: Uint8Array): Promise<string> {
-    const digest = await crypto.subtle.digest("SHA-256", bytes);
+    const digest = await crypto.subtle.digest("SHA-256", Uint8Array.from(bytes));
     return "0x" + Array.from(new Uint8Array(digest), x => x.toString(16).padStart(2, "0")).join("");
 }
 

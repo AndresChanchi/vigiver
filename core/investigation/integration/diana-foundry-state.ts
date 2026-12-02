@@ -15,7 +15,7 @@ function addressWord(v:string){require(addrPattern.test(v),'invalid address');re
 function wordAddress(v:unknown){const s=hex(v,32);require(/^0x0{24}[0-9a-f]{40}$/.test(s),'noncanonical address word');return '0x'+s.slice(26);}
 function header(v:unknown){require(v&&typeof v==='object'&&!Array.isArray(v),'invalid header');const b=v as Record<string,unknown>;return {number:qty(b.number).toString(),hash:hex(b.hash,32),timestamp:qty(b.timestamp).toString()};}
 function bytes(data:string){return Uint8Array.from(data.slice(2).match(/../g)??[],x=>parseInt(x,16));}
-async function sha(data:Uint8Array){return '0x'+Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),x=>x.toString(16).padStart(2,'0')).join('');}
+async function sha(data:Uint8Array){return '0x'+Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',Uint8Array.from(data))),x=>x.toString(16).padStart(2,'0')).join('');}
 export async function decodeEligibleKey(raw:unknown,expected:string|null){
     const s=hex(raw,2752);const w=(i:number)=>BigInt('0x'+s.slice(2+64*i,2+64*(i+1)));
     require(w(0)===1n&&w(1)===1n&&w(2)===128n&&w(3)===1n&&w(4)===2592n,'ineligible ML-DSA-87 key');
