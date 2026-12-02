@@ -1,4 +1,5 @@
 import tempfile
+import subprocess
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -31,6 +32,24 @@ class ReleaseTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             j=Path(tmp)/'j';p.write_new(j,{'state':'pending'})
             with self.assertRaises(FileExistsError):p.write_new(j,{'state':'new'})
+    def test_http_403_identifies_endpoint_and_method(self):
+        response=subprocess.CompletedProcess([],0,b'forbidden\n403\ntext/plain\n'+p.RPC.encode(),b'')
+        with patch.object(p.subprocess,'run',return_value=response) as run:
+            with self.assertRaisesRegex(ValueError,r'POST .*eth_chainId.*HTTP 403'):
+                p.rpc('eth_chainId')
+            args,kwargs=run.call_args
+            self.assertIn('@-',args[0]);self.assertIn(b'eth_chainId',kwargs['input'])
+            self.assertNotIn('--location',args[0])
+            self.assertNotIn('--retry',args[0])
+    def test_curl_json_success(self):
+        response=subprocess.CompletedProcess([],0,b'123\n200\napplication/json\n'+p.NODE.encode(),b'')
+        with patch.object(p.subprocess,'run',return_value=response):
+            self.assertEqual(p.price(10),123)
+    def test_gateway_metadata_and_bound(self):
+        response=subprocess.CompletedProcess([],0,b'hello\n200\ntext/html; charset=utf-8\nhttps://gateway.irys.xyz/id/',b'')
+        with patch.object(p.subprocess,'run',return_value=response):
+            self.assertEqual(p.curl_request(p.NODE,limit=5,redirects=True),(b'hello','text/html'))
+            with self.assertRaises(ValueError):p.curl_request(p.NODE,limit=4,redirects=True)
     def test_bad_address(self):
         with self.assertRaises(ValueError):p.address('0xnull')
 

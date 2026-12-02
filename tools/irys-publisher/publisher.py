@@ -11,7 +11,7 @@ from pathlib import Path
 import re
 import subprocess
 import sys
-import urllib.request
+from urllib.parse import urlsplit
 
 NODE = 'https://devnet.irys.xyz'
 RPC = 'https://sepolia-rollup.arbitrum.io/rpc'
@@ -52,19 +52,42 @@ def address(v):
     return v.lower()
 
 
-class NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, *args, **kwargs):
-        raise ValueError('Unexpected redirect on API request')
+def curl_request(url, payload=None, *, limit=2_000_000, redirects=False):
+    # Use the same ordinary HTTP client as the successful manual probes.
+    # No proxy bypass, credentials, or automatic retries. Payload on stdin.
+    require(urlsplit(url).scheme == 'https', 'HTTPS required')
+    label = ('POST ' if payload is not None else 'GET ') + url
+    if isinstance(payload, dict) and isinstance(payload.get('method'), str):
+        label += ' [' + payload['method'] + ']'
+    args = ['curl', '-q', '--silent', '--show-error', '--connect-timeout', '10',
+            '--max-time', '45', '--proto', '=https', '--max-filesize', str(limit),
+            '--header', 'Accept-Encoding: identity',
+            '--write-out', '\n%{http_code}\n%{content_type}\n%{url_effective}']
+    if redirects:
+        args += ['--location', '--max-redirs', '5', '--proto-redir', '=https']
+    else:
+        args += ['--header', 'Accept: application/json']
+    data = None
+    if payload is not None:
+        args += ['--header', 'Content-Type: application/json', '--data-binary', '@-']
+        data = json.dumps(payload, separators=(',', ':')).encode()
+    result = subprocess.run([*args, url], input=data, capture_output=True, timeout=50)
+    require(result.returncode == 0, f'{label}: curl exit {result.returncode}')
+    parts = result.stdout.rsplit(b'\n', 3)
+    require(len(parts) == 4, f'{label}: malformed HTTP metadata')
+    raw, status, mime, effective = parts
+    require(status in (b'200', b'202') if not redirects else status == b'200',
+            f'{label}: HTTP {status.decode("ascii", errors="replace")}')
+    require(len(raw) <= limit and effective.startswith(b'https://'), f'{label}: invalid response')
+    return raw, mime.decode('ascii', errors='replace').split(';', 1)[0].strip().lower()
 
 
 def http(url, payload=None):
-    data = None if payload is None else json.dumps(payload).encode()
-    req = urllib.request.Request(url, data=data, headers={'Accept': 'application/json', 'Content-Type': 'application/json'})
-    with urllib.request.build_opener(NoRedirect()).open(req, timeout=30) as response:
-        require(response.status in (200, 202), 'Unexpected HTTP status')
-        raw = response.read(2_000_001)
-        require(len(raw) <= 2_000_000, 'Oversize API response')
+    raw, _ = curl_request(url, payload)
+    try:
         return json.loads(raw) if raw.strip() else None
+    except (ValueError, UnicodeError) as exc:
+        raise ValueError(f'Invalid JSON response from {url}') from exc
 
 
 def rpc(method, *params):
@@ -171,7 +194,7 @@ def prepare(folder,user):
     plan={'node':NODE,'nodeVersion':version,'paymentChainId':CHAIN,'receiver':RECEIVER,'publisher':user,'sourceRevision':record['sourceRevision'],'files':len(record['files']),'bytes':record['totalBytes'],'estimatedStorageWei':quote,'targetCreditWei':reserve,'loadedWei':balance,'depositWei':need,'walletWei':wallet}
     if need:
         gas=quantity(rpc('eth_estimateGas',{'from':user,'to':RECEIVER,'value':hex(need)}))
-        gas_price=quantity(rpc('eth_gasPrice'))
+        gas_price=2*quantity(rpc('eth_gasPrice'))
         gas_limit=(gas*130+99)//100
         plan.update(gasLimit=gas_limit,gasPriceWei=gas_price,maxTotalWei=need+gas_limit*gas_price)
     print(json.dumps(plan,indent=2))
@@ -214,6 +237,7 @@ def fund(folder,user,cap):
 def reconcile(user):
     check_network()
     j=journal(user)
+    require(j.is_file(), 'No funding journal; no recorded deposit to reconcile')
     entry=json.loads(j.read_text())
     txhash=entry['transactionHash']
     require(HASH.fullmatch(txhash) and entry['sender']==user and entry['receiver']==RECEIVER and entry['chainId']==CHAIN,'Unexpected funding journal')
@@ -252,21 +276,18 @@ def upload(folder,user,cap):
 def verify(folder):
     record=checked(folder)
     journal_path=folder.with_name(folder.name+'.upload.json')
+    require(journal_path.is_file(), 'No upload journal; publish successfully before verifying')
     uploaded=json.loads(journal_path.read_text())
     mid=uploaded['manifestId']
     require(uploaded['sourceRevision']==record['sourceRevision'] and ID.fullmatch(mid),'Manifest missing or wrong release')
     require(uploaded['state']=='uploaded' and set(uploaded['items'])=={f['path'] for f in record['files']},'Incomplete upload')
     # Try public gateway candidates; verify every path plus the index URL with a trailing slash.
     def gateway_bytes(url,expected):
-        req=urllib.request.Request(url,headers={'Accept-Encoding':'identity'})
-        with urllib.request.urlopen(req,timeout=40) as res:
-            require(res.status==200 and res.geturl().startswith('https://'),'Gateway did not return HTTPS 200')
-            data=res.read(expected['bytes']+1)
-            require(len(data)==expected['bytes'] and hashlib.sha256(data).hexdigest()==expected['sha256'],'Gateway content mismatch: '+expected['path'])
-            mime=res.headers.get_content_type()
-            ext=Path(expected['path']).suffix
-            require(mime in {'.html':{'text/html'},'.js':{'application/javascript','text/javascript','application/ecmascript'},'.css':{'text/css'},'.svg':{'image/svg+xml'}}[ext],'Incorrect gateway MIME: '+expected['path'])
-    for gateway in ('https://testnet-gateway.irys.xyz','https://gateway.irys.xyz'):
+        data, mime = curl_request(url, limit=expected['bytes']+1, redirects=True)
+        require(len(data)==expected['bytes'] and hashlib.sha256(data).hexdigest()==expected['sha256'],'Gateway content mismatch: '+expected['path'])
+        ext=Path(expected['path']).suffix
+        require(mime in {'.html':{'text/html'},'.js':{'application/javascript','text/javascript','application/ecmascript'},'.css':{'text/css'},'.svg':{'image/svg+xml'}}[ext],'Incorrect gateway MIME: '+expected['path'])
+    for gateway in ('https://gateway.irys.xyz','https://testnet-gateway.irys.xyz'):
         url=gateway+'/'+mid+'/'
         try:
             for f in record['files']:

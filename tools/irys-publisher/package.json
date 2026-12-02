@@ -5,9 +5,13 @@
   "type": "module",
   "packageManager": "bun@1.4.5",
   "dependencies": {
-    "@ethersproject/wallet": "5.8.0",
     "@irys/upload": "0.0.15",
-    "@irys/upload-ethereum": "0.0.16"
+    "@irys/upload-ethereum": "0.0.16",
+    "ethers": "6.17.0"
   },
-  "trustedDependencies": []
+  "trustedDependencies": [],
+  "overrides": {
+    "csv-parse": "7.0.2",
+    "ws": "8.23.0"
+  }
 }
