@@ -76,3 +76,12 @@ executable for publication. The JavaScript entry point also rejects the wrong
 runtime. If the offline gate fails, do not fund again or publish. The tests
 cover Base58 data-item and manifest identifiers and signatures with an ephemeral
 account; no upload or funding is performed.
+
+## Published testnet release — 2026-12-02
+
+- [Open Vigiver](https://gateway.irys.xyz/GtNmfzjLyLc7WTXskAprNyBUfzW8KdENLWfN2AE6kXKD/) (use the canonical gateway and trailing slash, not the transient CDN origin).
+- [Verified public inventory](../../deployments/irys/testnet-v1.json), source `9d218c1fd7c1c8b9b0d7e4eefd003587f18b5ab5`, 12 files and 2,122,169 bytes.
+- [Funding transaction](https://sepolia.arbiscan.io/tx/0x0637f0d16762a0bcda996c5bedf8b498775f0e658351e03bbfab25bd111d6f10) was credited. The release used 13 locally validated data items including the manifest.
+- Offline gate: 15 Python tests and 3 native Node tests passed in the developer environment. The gateway verified every file and index URL. The developer reported the page working. The original `browserAcceptance: false` field is retained; it is not an exhaustive browser test report.
+
+Do not repeat funding or upload for this recorded release. A fresh build can be compared without keys or network writes using `python3 tools/irys-publisher/check_release.py BUILD_DIR`. CI runs the offline gates and exact build comparison; it never publishes. For changed product bytes create a new immutable release and a new manifest. Devnet is not guaranteed permanent storage.
